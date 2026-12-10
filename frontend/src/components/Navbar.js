@@ -13,10 +13,20 @@ const LINKS = {
   collector: [
     ["/collector/pickups", "Pickup Requests"],
     ["/collector/validate", "Scan & Validate"],
+    ["/collector/business-pickups", "Business Pickups"],
+    ["/collector/lots", "Lots"],
   ],
   business: [
     ["/business/offers", "My Offers"],
     ["/business/coupons", "Coupons"],
+    ["/business/pickups", "Pickups"],
+    ["/business/eco-points", "Eco Points"],
+    ["/map", "Map"],
+  ],
+  factory: [
+    ["/factory/lots", "Lots"],
+    ["/factory/orders", "Orders"],
+    ["/business/eco-points", "Eco Points"],
   ],
   admin: [["/admin/pending", "Pending Accounts"]],
 };

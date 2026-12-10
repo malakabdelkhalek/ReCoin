@@ -12,6 +12,9 @@ class Notification(models.Model):
         OFFER = "offer", "Offer"
         COUPON = "coupon", "Coupon"
         ACCOUNT = "account", "Account"
+        ECO_POINTS = "eco_points", "Eco Points"
+        LOT = "lot", "Lot"
+        ORDER = "order", "Order"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

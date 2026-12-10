@@ -34,3 +34,7 @@ class IsCollector(_HasRole):
 
 class IsBusiness(_HasRole):
     role = "business"
+
+
+class IsFactory(_HasRole):
+    role = "factory"

@@ -4,7 +4,7 @@ from .models import Material, Declaration
 
 @admin.register(Material)
 class MaterialAdmin(admin.ModelAdmin):
-    list_display = ["name", "unit", "coins_per_unit"]
+    list_display = ["name", "unit", "coins_per_unit", "eco_points_per_unit"]
 
 
 @admin.register(Declaration)

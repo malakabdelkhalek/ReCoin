@@ -7,6 +7,8 @@ class Material(models.Model):
     name = models.CharField(max_length=100, unique=True)
     unit = models.CharField(max_length=20)  # e.g. "kg", "litre", "unit"
     coins_per_unit = models.DecimalField(max_digits=8, decimal_places=2)
+    # Sprint 3: Eco Points given to businesses/factories per unit of this material
+    eco_points_per_unit = models.DecimalField(max_digits=8, decimal_places=2, default=1)
 
     def __str__(self):
         return f"{self.name} ({self.unit})"

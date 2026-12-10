@@ -14,6 +14,12 @@ import CollectorPickups from "./pages/collector/CollectorPickups";
 import ValidateCollection from "./pages/collector/ValidateCollection";
 import BusinessOffers from "./pages/business/BusinessOffers";
 import BusinessCoupons from "./pages/business/BusinessCoupons";
+import BusinessPickups from "./pages/business/BusinessPickups";
+import EcoPoints from "./pages/business/EcoPoints";
+import CollectorBusinessPickups from "./pages/collector/CollectorBusinessPickups";
+import CollectorLots from "./pages/collector/CollectorLots";
+import FactoryLots from "./pages/factory/FactoryLots";
+import FactoryOrders from "./pages/factory/FactoryOrders";
 import Notifications from "./pages/Notifications";
 import PendingAccounts from "./pages/admin/PendingAccounts";
 import "leaflet/dist/leaflet.css";
@@ -43,10 +49,18 @@ export default function App() {
           {/* Collector */}
           <Route path="/collector/pickups" element={guard(<CollectorPickups />, "collector")} />
           <Route path="/collector/validate" element={guard(<ValidateCollection />, "collector")} />
+          <Route path="/collector/business-pickups" element={guard(<CollectorBusinessPickups />, "collector")} />
+          <Route path="/collector/lots" element={guard(<CollectorLots />, "collector")} />
 
           {/* Business */}
           <Route path="/business/offers" element={guard(<BusinessOffers />, "business")} />
           <Route path="/business/coupons" element={guard(<BusinessCoupons />, "business")} />
+          <Route path="/business/pickups" element={guard(<BusinessPickups />, "business")} />
+          <Route path="/business/eco-points" element={guard(<EcoPoints />, ["business", "factory"])} />
+
+          {/* Factory */}
+          <Route path="/factory/lots" element={guard(<FactoryLots />, "factory")} />
+          <Route path="/factory/orders" element={guard(<FactoryOrders />, "factory")} />
 
           {/* Admin */}
           <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />

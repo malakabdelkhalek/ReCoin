@@ -6,8 +6,8 @@
 ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
-![Status](https://img.shields.io/badge/status-Sprint%202%20done-brightgreen?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-15%20passing-brightgreen?style=flat-square)
+![Status](https://img.shields.io/badge/status-Sprint%203%20done-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-29%20passing-brightgreen?style=flat-square)
 
 ---
 
@@ -27,6 +27,14 @@
 - **Notifications**: bell with unread count for pickup accepted, Coins earned, new offer and coupon used.
 - **Safety**: role and approval checked on every endpoint, database transactions and row locks (no double payment or double spend).
 
+### Sprint 3: businesses and factories
+- **Regular pickups** (US11): a business sets a weekly schedule (e.g. oil and bottles every Monday); the pickups of the coming week are created automatically.
+- **Bulky items** (US12): a business asks for old machines or furniture to be removed, with a description and an optional photo.
+- **Eco Points and green label** (US13): collectors enter what they really collected; the business earns Eco Points (a ledger, like Coins). The Bronze / Silver / Gold label depends on the points earned and on regular pickups in the last 90 days.
+- **Visibility** (US14): businesses spend Eco Points to be featured on the map, send a notification to citizens, or show a banner on the offers page.
+- **Lots** (US10): collectors group verified items of one material into a lot with a price and a region; factories that need this material are notified.
+- **Factory orders and traceability** (US16): factories publish their needs, order lots, and see where each lot comes from (citizens stay anonymous). Delivered lots give the factory Eco Points.
+
 ## Demo
 
 - Demo video: [`docs/sprint-2/ReCoin_Sprint2_Demo.mp4`](docs/sprint-2/ReCoin_Sprint2_Demo.mp4)
@@ -36,8 +44,9 @@
 
 ```
 React (frontend/)  ──Axios + JWT──►  Django REST API (backend/)  ──►  PostgreSQL + PostGIS
-  pages: auth, citizen,                 apps: users, waste, locations,
-  collector, business, admin                  pickups, rewards, notifications
+  pages: auth, citizen, collector,       apps: users, waste, locations,
+  business, factory, admin                    pickups, rewards, notifications,
+                                              business, lots
 ```
 
 Business rules live in each app's `services.py`, so they are written once, reused by the views and covered by tests.
@@ -60,6 +69,7 @@ cd backend
 cp .env.example .env          # then fill in SECRET_KEY and the database settings
 python manage.py migrate
 python manage.py seed_demo    # optional: demo accounts and data
+python manage.py generate_pickups   # creates the scheduled business pickups of the week (run daily)
 python manage.py runserver 8001
 ```
 
@@ -85,7 +95,7 @@ Full setup guide (database, PostGIS, admin account, API endpoints): see **[SETUP
 
 - [x] Sprint 1: accounts, declarations, drop-off map
 - [x] Sprint 2: pickups, QR validation, Coins, offers and coupons, notifications
-- [ ] Sprint 3: businesses and factories (material lots, scheduled and bulky pickups, Eco Points, factory orders)
+- [x] Sprint 3: businesses and factories (lots, scheduled and bulky pickups, Eco Points, green label, visibility, factory orders)
 - [ ] Sprint 4: data and AI
 - [ ] Sprint 5: finalisation and deployment
 - [ ] Real-time notifications with Django Channels

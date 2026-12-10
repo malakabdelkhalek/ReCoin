@@ -1,5 +1,5 @@
 """
-Create demo data for the Sprint 2 validation:
+Create demo data for the Sprint 2 and Sprint 3 validations:
     python manage.py seed_demo
 
 Safe to run several times (it never duplicates or deletes anything).
@@ -10,6 +10,9 @@ from django.contrib.gis.geos import Point
 from django.core.management.base import BaseCommand
 
 from locations.models import DropOffPoint
+from business.models import BusinessProfile, PickupSchedule
+from business.services import generate_scheduled_pickups
+from lots.models import MaterialNeed
 from rewards.models import Offer
 from users.models import User
 from waste.models import Declaration, Material
@@ -21,14 +24,24 @@ USERS = [
     ("sami", "collector", "55 333 444", "Bab Saadoun, Tunis"),
     ("cafe_jasmin", "business", "71 555 666", "Avenue Habib Bourguiba, Tunis"),
     ("gym_power", "business", "71 777 888", "Lac 2, Tunis"),
+    ("plastitex", "factory", "74 999 000", "Zone industrielle, Sfax"),
 ]
 
+# name, unit, Coins per unit (citizens), Eco Points per unit (businesses/factories)
 MATERIALS = [
-    ("Plastic Bottle", "unit", "5"),
-    ("Used Oil", "litre", "10"),
-    ("Aluminum Can", "unit", "3"),
-    ("Cardboard", "kg", "2"),
+    ("Plastic Bottle", "unit", "5", "1"),
+    ("Used Oil", "litre", "10", "3"),
+    ("Aluminum Can", "unit", "3", "1"),
+    ("Cardboard", "kg", "2", "2"),
+    ("Textile", "kg", "4", "3"),
 ]
+
+# Sprint 3: public listing of businesses/factories (name, category, longitude, latitude)
+PROFILES = {
+    "cafe_jasmin": ("Café Jasmin", "cafe", 10.1830, 36.8000),
+    "gym_power": ("Gym Power", "gym", 10.2410, 36.8420),
+    "plastitex": ("PlastiTex Sfax", "factory", 10.7600, 34.7400),
+}
 
 POINTS = [
     ("Point Vert Bourguiba", "Avenue Habib Bourguiba", 10.1815, 36.8008, "Plastic, Cans, Cardboard"),
@@ -54,10 +67,15 @@ class Command(BaseCommand):
             users[username] = user
 
         materials = {}
-        for name, unit, rate in MATERIALS:
+        for name, unit, rate, eco in MATERIALS:
             materials[name], _ = Material.objects.get_or_create(
-                name=name, defaults={"unit": unit, "coins_per_unit": Decimal(rate)}
+                name=name, defaults={"unit": unit, "coins_per_unit": Decimal(rate),
+                                     "eco_points_per_unit": Decimal(eco)}
             )
+            m = materials[name]
+            if m.eco_points_per_unit == 1 and Decimal(eco) != 1:  # Sprint 2 databases: set the demo rate once
+                m.eco_points_per_unit = Decimal(eco)
+                m.save(update_fields=["eco_points_per_unit"])
 
         for name, address, lng, lat, accepted in POINTS:
             DropOffPoint.objects.get_or_create(
@@ -79,6 +97,27 @@ class Command(BaseCommand):
         Offer.objects.get_or_create(
             business=users["gym_power"], title="-20% on monthly membership",
             defaults={"description": "Valid on a one-month subscription", "coin_cost": 150},
+        )
+
+        # ---------- Sprint 3 ----------
+        for username, (display, category, lng, lat) in PROFILES.items():
+            BusinessProfile.objects.get_or_create(
+                user=users[username],
+                defaults={"display_name": display, "category": category, "address": users[username].address,
+                          "location": Point(lng, lat, srid=4326)},
+            )
+        if not PickupSchedule.objects.filter(business=users["cafe_jasmin"]).exists():
+            schedule = PickupSchedule.objects.create(
+                business=users["cafe_jasmin"], weekday=0, time_slot="Morning",
+                address="Avenue Habib Bourguiba, Tunis", location=Point(10.1830, 36.8000, srid=4326),
+                note="Back door, ask for Nour",
+            )
+            schedule.materials.set([materials["Used Oil"], materials["Plastic Bottle"]])
+        generate_scheduled_pickups()
+        MaterialNeed.objects.get_or_create(
+            factory=users["plastitex"], material=materials["Plastic Bottle"],
+            defaults={"quantity_per_month": Decimal("2000"), "region": "Tunis",
+                      "note": "PET bottles for textile fibre"},
         )
 
         self.stdout.write(self.style.SUCCESS(

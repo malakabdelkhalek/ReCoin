@@ -30,6 +30,8 @@ INSTALLED_APPS = [
     "pickups",
     "rewards",
     "notifications",
+    "business",
+    "lots",
 ]
 
 MIDDLEWARE = [

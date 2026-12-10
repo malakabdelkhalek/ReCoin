@@ -8,6 +8,7 @@ export default function Offers() {
   const [offers, setOffers] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [balance, setBalance] = useState(0);
+  const [banners, setBanners] = useState([]);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
 
@@ -15,6 +16,7 @@ export default function Offers() {
     api.get("/rewards/offers/").then((r) => setOffers(r.data));
     api.get("/rewards/coupons/").then((r) => setCoupons(r.data));
     api.get("/rewards/wallet/").then((r) => setBalance(Number(r.data.balance)));
+    api.get("/business/banners/").then((r) => setBanners(r.data)).catch(() => {});
   };
   useEffect(load, []);
 
@@ -34,6 +36,9 @@ export default function Offers() {
   return (
     <div style={ui.container}>
       <h2>Offers</h2>
+      {banners.map((b) => (
+        <div key={b.id} style={styles.promo}>📣 <strong>{b.business}</strong>: {b.message}</div>
+      ))}
       <p>You have <strong>{balance.toFixed(0)} Coins</strong>.</p>
       {message && <p style={{ ...ui.success, ...styles.banner }}>{message}</p>}
       {error && <p style={ui.error}>{error}</p>}
@@ -84,4 +89,5 @@ export default function Offers() {
 const styles = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 },
   banner: { background: "#e8f5e9", padding: 12, borderRadius: 6 },
+  promo: { background: "#fff8e1", border: "1px solid #c9a227", padding: 10, borderRadius: 6, marginBottom: 8 },
 };

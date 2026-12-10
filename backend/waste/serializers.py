@@ -5,7 +5,7 @@ from .models import Material, Declaration
 class MaterialSerializer(serializers.ModelSerializer):
     class Meta:
         model = Material
-        fields = ["id", "name", "unit", "coins_per_unit"]
+        fields = ["id", "name", "unit", "coins_per_unit", "eco_points_per_unit"]
 
 
 class DeclarationSerializer(serializers.ModelSerializer):
