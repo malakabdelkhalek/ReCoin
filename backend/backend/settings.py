@@ -26,6 +26,10 @@ INSTALLED_APPS = [
     "users",
     "waste",
     "locations",
+    # Sprint 2
+    "pickups",
+    "rewards",
+    "notifications",
 ]
 
 MIDDLEWARE = [

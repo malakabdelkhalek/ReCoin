@@ -25,8 +25,13 @@ export default function Login() {
     try {
       const user = await login(form.username, form.password);
       // Redirect based on role
-      if (user.role === "admin") navigate("/admin/pending");
-      else navigate("/profile");
+      const home = {
+        admin: "/admin/pending",
+        citizen: "/wallet",
+        collector: "/collector/pickups",
+        business: "/business/offers",
+      };
+      navigate(user.is_approved ? home[user.role] || "/profile" : "/profile");
     } catch (err) {
       setError("Invalid credentials.");
     } finally {

@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 from .models import User
 from .serializers import RegisterSerializer, UserProfileSerializer, AdminUserSerializer
 from .permissions import IsAdmin
+from notifications.services import notify
 
 
 class RegisterView(generics.CreateAPIView):
@@ -42,4 +43,5 @@ class ApproveAccountView(APIView):
             )
         user.is_approved = True
         user.save()
+        notify(user, "account", "Your account has been approved. Welcome to ReCoin!", "/profile")
         return Response({"detail": f"{user.username} approved successfully."})

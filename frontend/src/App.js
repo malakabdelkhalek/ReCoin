@@ -7,8 +7,18 @@ import Register from "./pages/auth/Register";
 import Profile from "./pages/citizen/Profile";
 import DeclareWaste from "./pages/citizen/DeclareWaste";
 import Map from "./pages/citizen/Map";
+import Pickups from "./pages/citizen/Pickups";
+import Wallet from "./pages/citizen/Wallet";
+import Offers from "./pages/citizen/Offers";
+import CollectorPickups from "./pages/collector/CollectorPickups";
+import ValidateCollection from "./pages/collector/ValidateCollection";
+import BusinessOffers from "./pages/business/BusinessOffers";
+import BusinessCoupons from "./pages/business/BusinessCoupons";
+import Notifications from "./pages/Notifications";
 import PendingAccounts from "./pages/admin/PendingAccounts";
 import "leaflet/dist/leaflet.css";
+
+const guard = (element, role) => <PrivateRoute role={role}>{element}</PrivateRoute>;
 
 export default function App() {
   return (
@@ -19,18 +29,27 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
-          <Route path="/profile" element={
-            <PrivateRoute><Profile /></PrivateRoute>
-          } />
-          <Route path="/declare" element={
-            <PrivateRoute><DeclareWaste /></PrivateRoute>
-          } />
-          <Route path="/map" element={
-            <PrivateRoute><Map /></PrivateRoute>
-          } />
-          <Route path="/admin/pending" element={
-            <PrivateRoute role="admin"><PendingAccounts /></PrivateRoute>
-          } />
+          {/* Any logged-in user */}
+          <Route path="/profile" element={guard(<Profile />)} />
+          <Route path="/map" element={guard(<Map />)} />
+          <Route path="/notifications" element={guard(<Notifications />)} />
+
+          {/* Citizen */}
+          <Route path="/declare" element={guard(<DeclareWaste />, "citizen")} />
+          <Route path="/pickups" element={guard(<Pickups />, "citizen")} />
+          <Route path="/wallet" element={guard(<Wallet />, "citizen")} />
+          <Route path="/offers" element={guard(<Offers />, "citizen")} />
+
+          {/* Collector */}
+          <Route path="/collector/pickups" element={guard(<CollectorPickups />, "collector")} />
+          <Route path="/collector/validate" element={guard(<ValidateCollection />, "collector")} />
+
+          {/* Business */}
+          <Route path="/business/offers" element={guard(<BusinessOffers />, "business")} />
+          <Route path="/business/coupons" element={guard(<BusinessCoupons />, "business")} />
+
+          {/* Admin */}
+          <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />
 
           {/* Default redirect */}
           <Route path="*" element={<Navigate to="/login" replace />} />

@@ -1,4 +1,4 @@
-# ReCoin — Sprint 1 — Project Guide
+# ReCoin — Project Guide (Sprints 1 & 2)
 
 **A web platform that turns recyclable waste into value.**
 
@@ -66,7 +66,7 @@ GRANT ALL PRIVILEGES ON DATABASE recoin_db TO recoin_user;
 cd ~/recoin
 python3 -m venv venv
 source venv/bin/activate
-pip install django djangorestframework djangorestframework-simplejwt django-cors-headers psycopg2-binary django-environ Pillow
+pip install -r requirements.txt
 ```
 
 ### 3. Run migrations
@@ -77,13 +77,28 @@ source ~/recoin/venv/bin/activate
 python manage.py migrate
 ```
 
-### 4. Create admin account
+### 4. Load demo data (Sprint 2)
+
+```bash
+python manage.py seed_demo
+```
+
+Creates materials, 3 drop-off points, demo accounts and 2 offers (safe to run again).
+
+| Username | Role | Password |
+|---|---|---|
+| amira | Citizen (3 pending declarations) | Recoin2026! |
+| sami | Collector | Recoin2026! |
+| cafe_jasmin | Business (offer “Free espresso”, 50 Coins) | Recoin2026! |
+| gym_power | Business (offer “-20% membership”, 150 Coins) | Recoin2026! |
+
+### 5. Create admin account
 
 ```bash
 python manage.py createsuperuser
 ```
 
-### 5. Frontend dependencies
+### 6. Frontend dependencies
 
 ```bash
 cd ~/recoin/frontend
@@ -236,10 +251,44 @@ curl -s -X POST http://127.0.0.1:8001/api/users/login/ \
 - React frontend: Login, Register, Profile, Declare Waste, Map, Admin panel
 - Protected routes based on login and role
 
-## Sprint 2 — Next Steps
+## Sprint 2 — What Was Built
 
-- Pickup requests
-- QR code validation by collector
-- Automatic Coin crediting after verified collection
-- Offers and coupons (business → citizen)
-- Notifications
+New Django apps: `pickups`, `rewards`, `notifications`.
+
+- **Pickup requests**: a citizen picks pending declarations, address, date, time slot and optional GPS location; a collector sees open requests (list + map), accepts one (only one collector can take it), or releases it; the citizen can cancel.
+- **QR code validation**: every citizen has a personal QR code (signed with the Django `SECRET_KEY`, so it can't be forged). The collector scans it (camera, image file, or pasted code), sees the citizen's pending declarations, enters the real weight/count (0 = reject) and confirms.
+- **Automatic Coins**: on confirmation, Coins = verified quantity × material rate are credited in one database transaction. The balance is the sum of a ledger (`CoinTransaction`), so every Coin movement is traceable. A declaration can't be paid twice.
+- **Offers & coupons**: businesses publish offers (cost, stock, end date) and can deactivate them; citizens exchange Coins for a coupon code (`RC-XXXX-XXXX`), with balance and stock checks; the business checks the code and marks it used (once only, only its own coupons).
+- **Notifications**: created automatically (pickup accepted/cancelled, collection validated + Coins, declaration rejected, new offer, coupon redeemed/used, account approved). Bell with unread counter in the navbar (refreshes every 15 s) and a notifications page.
+- **Role-based navigation**: each role sees its own menu and lands on its own home page after login.
+- **Tests**: 15 API tests covering the full flow and the security rules — `python manage.py test pickups`.
+
+### Sprint 2 API endpoints
+
+| Method | Endpoint | Role | Description |
+|---|---|---|---|
+| GET/POST | `/pickups/requests/` | Citizen / Collector | My requests, create (citizen) · open + accepted (collector) |
+| POST | `/pickups/requests/<id>/accept/` | Collector | Accept a pending request |
+| POST | `/pickups/requests/<id>/cancel/` | Citizen / Collector | Cancel (citizen) or release (collector) |
+| POST | `/pickups/scan/` | Collector | `{qr_code}` → citizen, pending declarations, accepted pickups |
+| GET/POST | `/pickups/collections/` | Collector / Citizen | History · validate `{qr_code, pickup?, dropoff_point?, items:[{declaration, verified_quantity}]}` |
+| GET | `/rewards/wallet/` | Citizen | Balance, QR code, transactions |
+| GET | `/rewards/offers/` | Citizen | Available offers |
+| POST | `/rewards/offers/<id>/redeem/` | Citizen | Exchange Coins → coupon |
+| GET | `/rewards/coupons/` | Citizen | My coupons |
+| GET/POST | `/rewards/business/offers/` | Business | My offers / publish |
+| PATCH | `/rewards/business/offers/<id>/` | Business | Edit / deactivate |
+| GET | `/rewards/business/coupons/` | Business | Coupons redeemed on my offers |
+| GET | `/rewards/business/coupons/lookup/?code=` | Business | Check a code |
+| POST | `/rewards/business/coupons/use/` | Business | `{code}` → mark used |
+| GET | `/notifications/` · `/notifications/unread-count/` | All | List · counter |
+| POST | `/notifications/<id>/read/` · `/notifications/read-all/` | All | Mark read |
+
+Full interactive docs: http://127.0.0.1:8001/api/docs/
+
+## Sprint 3 — Next Steps
+
+- Business accounts: scheduled pickups, containers, bulky items
+- Eco Points and green label (Bronze / Silver / Gold)
+- Factory lots and orders
+- Real-time notifications with Django Channels (Sprint 2 uses polling)

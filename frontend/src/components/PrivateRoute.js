@@ -2,12 +2,13 @@ import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 // Redirects to /login if the user is not authenticated.
-// Optionally restricts to a specific role.
+// Optionally restricts to a role (string) or several roles (array).
 export default function PrivateRoute({ children, role }) {
   const { user } = useAuth();
 
   if (!user) return <Navigate to="/login" replace />;
-  if (role && user.role !== role) return <Navigate to="/" replace />;
+  const allowed = Array.isArray(role) ? role : role ? [role] : null;
+  if (allowed && !allowed.includes(user.role)) return <Navigate to="/profile" replace />;
 
   return children;
 }

@@ -1,5 +1,25 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import NotificationBell from "./NotificationBell";
+
+const LINKS = {
+  citizen: [
+    ["/declare", "Declare Waste"],
+    ["/pickups", "Pickups"],
+    ["/wallet", "My Coins"],
+    ["/offers", "Offers"],
+    ["/map", "Map"],
+  ],
+  collector: [
+    ["/collector/pickups", "Pickup Requests"],
+    ["/collector/validate", "Scan & Validate"],
+  ],
+  business: [
+    ["/business/offers", "My Offers"],
+    ["/business/coupons", "Coupons"],
+  ],
+  admin: [["/admin/pending", "Pending Accounts"]],
+};
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -16,16 +36,12 @@ export default function Navbar() {
       <div style={styles.links}>
         {user ? (
           <>
+            {user.is_approved &&
+              (LINKS[user.role] || []).map(([to, label]) => (
+                <Link key={to} to={to} style={styles.link}>{label}</Link>
+              ))}
+            <NotificationBell />
             <Link to="/profile" style={styles.link}>{user.username}</Link>
-            {user.role === "citizen" && (
-              <>
-                <Link to="/declare" style={styles.link}>Declare Waste</Link>
-                <Link to="/map" style={styles.link}>Map</Link>
-              </>
-            )}
-            {user.role === "admin" && (
-              <Link to="/admin/pending" style={styles.link}>Pending Accounts</Link>
-            )}
             <button onClick={handleLogout} style={styles.button}>Logout</button>
           </>
         ) : (
@@ -47,6 +63,8 @@ const styles = {
     padding: "12px 24px",
     backgroundColor: "#2e7d32",
     color: "white",
+    flexWrap: "wrap",
+    gap: 8,
   },
   brand: {
     color: "white",
@@ -54,7 +72,7 @@ const styles = {
     fontWeight: "bold",
     fontSize: "1.2rem",
   },
-  links: { display: "flex", gap: "16px", alignItems: "center" },
+  links: { display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" },
   link: { color: "white", textDecoration: "none" },
   button: {
     background: "transparent",

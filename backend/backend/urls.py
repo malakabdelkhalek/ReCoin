@@ -9,6 +9,9 @@ urlpatterns = [
     path("api/users/", include("users.urls")),
     path("api/waste/", include("waste.urls")),
     path("api/locations/", include("locations.urls")),
+    path("api/pickups/", include("pickups.urls")),
+    path("api/rewards/", include("rewards.urls")),
+    path("api/notifications/", include("notifications.urls")),
     # Swagger
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
