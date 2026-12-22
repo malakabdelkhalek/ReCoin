@@ -8,13 +8,16 @@ from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from notifications.services import notify, notify_many
+from notifications.services import notify, notify_many, shorten
 from waste.models import Material
 from .models import (
     BusinessPickup, BusinessPickupItem, EcoPointTransaction, PickupSchedule, VisibilityPurchase,
 )
 
 # ---------- Eco Points ----------
+
+# Largest amount the Eco Points columns can store
+MAX_POINTS = Decimal("99999999.99")
 
 # Green label levels: (name, Eco Points earned in total, completed pickups in the last 90 days)
 LABEL_LEVELS = [
@@ -81,7 +84,7 @@ def green_label(user):
 
 def credit_eco_points(user, amount, reason, description, pickup=None):
     return EcoPointTransaction.objects.create(
-        user=user, amount=amount, reason=reason, description=description, pickup=pickup
+        user=user, amount=amount, reason=reason, description=shorten(description), pickup=pickup
     )
 
 
@@ -114,11 +117,36 @@ def generate_scheduled_pickups(today=None, days_ahead=7):
     return created
 
 
+@transaction.atomic
+def apply_schedule_change(schedule, was_active):
+    """Keep the coming pickups in step with a schedule that was stopped, restarted or edited."""
+    today = timezone.localdate()
+    coming = schedule.pickups.filter(date__gte=today)
+    if not schedule.is_active:
+        # Stopping cancels the coming pickups that nobody accepted yet
+        coming.filter(status="pending").update(status="cancelled")
+        return
+    if not was_active:
+        # Restarting brings back the pickups that stopping had cancelled
+        coming.filter(status="cancelled").update(status="pending", collector=None, accepted_at=None)
+    names = ", ".join(m.name for m in schedule.materials.all())
+    for pickup in coming.filter(status="pending"):
+        if pickup.date.weekday() != schedule.weekday:
+            pickup.delete()  # the day changed: a new pickup is created below
+            continue
+        pickup.address, pickup.location = schedule.address, schedule.location
+        pickup.time_slot, pickup.description = schedule.time_slot, f"Regular pickup: {names}"
+        pickup.save(update_fields=["address", "location", "time_slot", "description"])
+    generate_scheduled_pickups()
+
+
 # ---------- collectors: accept and complete a business pickup ----------
 
 def accept_business_pickup(collector, pickup_id):
     # Atomic update: two collectors can't take the same pickup.
-    updated = BusinessPickup.objects.filter(pk=pickup_id, status=BusinessPickup.Status.PENDING).update(
+    updated = BusinessPickup.objects.filter(
+        pk=pickup_id, status=BusinessPickup.Status.PENDING, date__gte=timezone.localdate()
+    ).update(
         status=BusinessPickup.Status.ACCEPTED, collector=collector, accepted_at=timezone.now()
     )
     if not updated:
@@ -158,6 +186,8 @@ def complete_business_pickup(collector, pickup_id, items):
         material = materials[line["material"]]
         qty = Decimal(str(line["quantity"]))
         points = (qty * material.eco_points_per_unit).quantize(Decimal("0.01"))
+        if total + points > MAX_POINTS:
+            raise ValidationError({"items": "This quantity is too large. Check what you typed."})
         BusinessPickupItem.objects.create(pickup=pickup, material=material, quantity=qty, eco_points=points)
         total += points
         summary.append(f"{qty} {material.unit} {material.name}")
@@ -189,10 +219,16 @@ def buy_visibility(business, kind, message=""):
     if get_eco_balance(business) < option["cost"]:
         raise ValidationError({"detail": f"Not enough Eco Points (this costs {option['cost']})."})
 
-    now = timezone.now()
+    now = starts_at = timezone.now()
+    if option["days"]:
+        # Buying the same option again adds time after the one already running
+        running = VisibilityPurchase.objects.filter(
+            business=business, kind=kind, ends_at__gt=now).order_by("-ends_at").first()
+        if running:
+            starts_at = running.ends_at
     purchase = VisibilityPurchase.objects.create(
         business=business, kind=kind, message=message.strip(), cost=option["cost"],
-        starts_at=now, ends_at=now + timedelta(days=option["days"]),
+        starts_at=starts_at, ends_at=starts_at + timedelta(days=option["days"]),
     )
     credit_eco_points(business, -option["cost"], EcoPointTransaction.Reason.VISIBILITY,
                       f"{purchase.get_kind_display()} ({option['days']} days)" if option["days"]

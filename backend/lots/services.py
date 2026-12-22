@@ -14,6 +14,10 @@ from waste.models import Material
 from .models import Lot, LotEntry, Order
 
 
+# Largest price an order can store (TND)
+MAX_PRICE = Decimal("999999999.999")
+
+
 # ---------- US10: collector groups materials into lots ----------
 
 def available_items(collector):
@@ -64,6 +68,8 @@ def create_lot(collector, material_id, collection_item_ids, business_item_ids, p
 
     total = sum((i.verified_quantity for i in citizen_items), Decimal("0")) + \
         sum((i.quantity for i in business_items), Decimal("0"))
+    if total * Decimal(str(price_per_unit)) > MAX_PRICE or total > MAX_PRICE:
+        raise ValidationError({"price_per_unit": "This price is too large. Check what you typed."})
     lot = Lot.objects.create(
         collector=collector, material=material, quantity=total,
         region=region.strip(), price_per_unit=price_per_unit,

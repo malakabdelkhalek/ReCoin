@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics, status
@@ -17,7 +18,7 @@ from .serializers import (
     VisibilityPurchaseSerializer,
 )
 from .services import (
-    VISIBILITY_OPTIONS, accept_business_pickup, buy_visibility, complete_business_pickup,
+    VISIBILITY_OPTIONS, accept_business_pickup, apply_schedule_change, buy_visibility, complete_business_pickup,
     generate_scheduled_pickups, get_eco_balance, green_label,
 )
 
@@ -74,12 +75,8 @@ class ScheduleDetailView(generics.RetrieveUpdateAPIView):
         return PickupSchedule.objects.filter(business=self.request.user)
 
     def perform_update(self, serializer):
-        schedule = serializer.save()
-        if not schedule.is_active:
-            # Stopping a schedule cancels its future pickups that nobody accepted yet.
-            schedule.pickups.filter(status="pending", date__gte=timezone.localdate()).update(status="cancelled")
-        else:
-            generate_scheduled_pickups()
+        was_active = serializer.instance.is_active
+        apply_schedule_change(serializer.save(), was_active)
 
 
 # ---------- pickups at businesses (regular + bulky) ----------
@@ -128,8 +125,10 @@ class CancelBusinessPickupView(APIView):
     """Business cancels its pickup, or the collector gives it back to the pool."""
     permission_classes = [IsApproved]
 
+    @transaction.atomic
     def post(self, request, pk):
-        pickup = BusinessPickup.objects.filter(pk=pk).first()
+        # Locked, so a cancel can't overwrite a collection being confirmed
+        pickup = BusinessPickup.objects.select_for_update().filter(pk=pk).first()
         if pickup is None:
             raise ValidationError({"detail": "Pickup not found."})
         user = request.user

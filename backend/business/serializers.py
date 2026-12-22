@@ -11,10 +11,17 @@ from .models import (
 
 class LocationMixin(serializers.Serializer):
     """Accept latitude/longitude, store a PostGIS point, return lat/lng."""
-    latitude = serializers.FloatField(write_only=True, required=False, allow_null=True)
-    longitude = serializers.FloatField(write_only=True, required=False, allow_null=True)
+    latitude = serializers.FloatField(
+        write_only=True, required=False, allow_null=True, min_value=-90, max_value=90)
+    longitude = serializers.FloatField(
+        write_only=True, required=False, allow_null=True, min_value=-180, max_value=180)
     lat = serializers.SerializerMethodField()
     lng = serializers.SerializerMethodField()
+
+    def validate(self, attrs):
+        if (attrs.get("latitude") is None) != (attrs.get("longitude") is None):
+            raise serializers.ValidationError({"location": "Send both latitude and longitude, or neither."})
+        return attrs
 
     def get_lat(self, obj):
         return obj.location.y if obj.location else None
@@ -105,7 +112,7 @@ class BulkyPickupSerializer(BusinessPickupSerializer):
     def validate(self, attrs):
         if not attrs.get("description", "").strip():
             raise serializers.ValidationError({"description": "Describe the items to remove."})
-        return attrs
+        return super().validate(attrs)
 
     def create(self, validated_data):
         validated_data["business"] = self.context["request"].user
@@ -114,7 +121,7 @@ class BulkyPickupSerializer(BusinessPickupSerializer):
 
 
 class CompleteItemSerializer(serializers.Serializer):
-    material = serializers.IntegerField()
+    material = serializers.IntegerField(min_value=1, max_value=2**63 - 1)
     quantity = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=0)
 
 

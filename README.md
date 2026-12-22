@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Sprint%203%20done-brightgreen?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-29%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-67%20passing-brightgreen?style=flat-square)
 
 ---
 

@@ -1,13 +1,16 @@
 from collections import defaultdict
 
 from rest_framework import generics, status
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from users.permissions import IsApproved, IsCollector, IsFactory
 from .models import Lot, MaterialNeed, Order
-from .serializers import CreateLotSerializer, LotSerializer, MaterialNeedSerializer, OrderSerializer
+from .serializers import (
+    CreateLotSerializer, LotFilterSerializer, LotSerializer, MaterialNeedSerializer, OrderSerializer,
+    PlaceOrderSerializer,
+)
 from .services import available_items, cancel_order, create_lot, deliver_order, place_order, traceability
 
 
@@ -54,8 +57,10 @@ class LotListCreateView(generics.ListCreateAPIView):
             qs = qs.filter(status=Lot.Status.AVAILABLE)
         elif user.role != "admin":
             return qs.none()
-        material = self.request.query_params.get("material")
-        region = self.request.query_params.get("region")
+        filters = LotFilterSerializer(data=self.request.query_params)
+        filters.is_valid(raise_exception=True)
+        material = filters.validated_data.get("material")
+        region = filters.validated_data.get("region")
         if material:
             qs = qs.filter(material_id=material)
         if region:
@@ -120,10 +125,9 @@ class OrderListCreateView(generics.ListCreateAPIView):
     def create(self, request, *args, **kwargs):
         if not IsFactory().has_permission(request, self):
             raise PermissionDenied("Only approved factories can order lots.")
-        lot_id = request.data.get("lot_id")
-        if not lot_id:
-            raise ValidationError({"lot_id": "Choose a lot."})
-        order = place_order(request.user, lot_id)
+        s = PlaceOrderSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        order = place_order(request.user, s.validated_data["lot_id"])
         return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
 
 
@@ -133,7 +137,8 @@ class OrderDetailView(APIView):
 
     def get(self, request, pk):
         order = Order.objects.select_related("lot__material", "lot__collector", "factory").filter(pk=pk).first()
-        if order is None or request.user not in (order.factory, order.lot.collector):
+        allowed = order and (request.user.role == "admin" or request.user in (order.factory, order.lot.collector))
+        if not allowed:
             raise PermissionDenied()
         return Response({**OrderSerializer(order).data, "traceability": traceability(order.lot)})
 

@@ -5,6 +5,9 @@ from rest_framework import serializers
 from .models import Lot, MaterialNeed, Order
 
 
+BIG_ID = 2**63 - 1  # largest id the database accepts
+
+
 class LotSerializer(serializers.ModelSerializer):
     material_name = serializers.CharField(source="material.name", read_only=True)
     unit = serializers.CharField(source="material.unit", read_only=True)
@@ -22,11 +25,20 @@ class LotSerializer(serializers.ModelSerializer):
 
 
 class CreateLotSerializer(serializers.Serializer):
-    material = serializers.IntegerField()
-    collection_items = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
-    business_items = serializers.ListField(child=serializers.IntegerField(), required=False, default=list)
+    material = serializers.IntegerField(min_value=1, max_value=BIG_ID)
+    collection_items = serializers.ListField(child=serializers.IntegerField(min_value=1, max_value=BIG_ID), required=False, default=list)
+    business_items = serializers.ListField(child=serializers.IntegerField(min_value=1, max_value=BIG_ID), required=False, default=list)
     price_per_unit = serializers.DecimalField(max_digits=10, decimal_places=3)
     region = serializers.CharField(max_length=100)
+
+
+class PlaceOrderSerializer(serializers.Serializer):
+    lot_id = serializers.IntegerField(min_value=1, max_value=BIG_ID)
+
+
+class LotFilterSerializer(serializers.Serializer):
+    material = serializers.IntegerField(required=False, min_value=1, max_value=BIG_ID)
+    region = serializers.CharField(required=False, allow_blank=True)
 
 
 class MaterialNeedSerializer(serializers.ModelSerializer):
