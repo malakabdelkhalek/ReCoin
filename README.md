@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Sprint%203%20done-brightgreen?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-67%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-91%20passing-brightgreen?style=flat-square)
 
 ---
 
@@ -91,12 +91,31 @@ python manage.py test
 
 Full setup guide (database, PostGIS, admin account, API endpoints): see **[SETUP.md](SETUP.md)**.
 
+## Data and AI (Sprint 4)
+
+| Story | Page | How it works |
+|---|---|---|
+| US17 impact dashboard | Admin, Impact | ETL (pandas, SQLAlchemy) to a PostgreSQL star schema `warehouse`: weight and CO₂ avoided by material, area and month |
+| US18 volume forecasts | Factory, Forecasts | Prophet, tested on the last 12 months against a simple 3-month average; the closer method is used and its error is shown |
+| US19 optimised route | Collector, My Route | OSRM road times, order computed in `analytics/route.py`; straight-line estimate if OSRM does not answer |
+| US20 suspicious declarations | Admin, To Check | Isolation Forest (scikit-learn) with a reason in plain words; an admin always decides |
+
+```bash
+python manage.py simulate_data   # three years of simulated collections (--delete removes them)
+python manage.py run_etl         # warehouse, forecasts, alerts; run it every night with cron
+```
+
+- The warehouse holds no names, accounts, addresses or positions. The pages say when the data is simulated.
+- Power BI can open the views `warehouse.v_collection`, `warehouse.v_monthly_impact` and `warehouse.v_forecast`.
+- CO₂ factors and their sources are in `analytics/factors.py`, and can be changed in `/admin/`. The weights of one bottle or can are our assumptions.
+- OSRM's public demonstration server receives the coordinates of the pickups, nothing else. Set `OSRM_URL=` in `.env` to send nothing, or use your own server.
+
 ## Roadmap
 
 - [x] Sprint 1: accounts, declarations, drop-off map
 - [x] Sprint 2: pickups, QR validation, Coins, offers and coupons, notifications
 - [x] Sprint 3: businesses and factories (lots, scheduled and bulky pickups, Eco Points, green label, visibility, factory orders)
-- [ ] Sprint 4: data and AI
+- [x] Sprint 4: data and AI (US17 to US20)
 - [ ] Sprint 5: finalisation and deployment
 - [ ] Real-time notifications with Django Channels
 

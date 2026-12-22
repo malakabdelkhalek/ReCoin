@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { homeFor } from "./utils/home";
@@ -26,9 +27,15 @@ import FactoryLots from "./pages/factory/FactoryLots";
 import FactoryOrders from "./pages/factory/FactoryOrders";
 import Notifications from "./pages/Notifications";
 import PendingAccounts from "./pages/admin/PendingAccounts";
+import Alerts from "./pages/admin/Alerts";
+import CollectorRoute from "./pages/collector/CollectorRoute";
 import "leaflet/dist/leaflet.css";
 
-const guard = (element, role) => <PrivateRoute role={role}>{element}</PrivateRoute>;
+// The chart library is only downloaded by the people who open these pages
+const Impact = lazy(() => import("./pages/admin/Impact"));
+const Forecasts = lazy(() => import("./pages/factory/Forecasts"));
+
+const guard = (element, role) => <PrivateRoute role={role}><Suspense fallback={null}>{element}</Suspense></PrivateRoute>;
 
 // Logo or "/": visitors see the landing page, users their own first page
 function Home() {
@@ -64,6 +71,7 @@ export default function App() {
           <Route path="/collector/pickups" element={guard(<CollectorPickups />, "collector")} />
           <Route path="/collector/validate" element={guard(<ValidateCollection />, "collector")} />
           <Route path="/collector/business-pickups" element={guard(<CollectorBusinessPickups />, "collector")} />
+          <Route path="/collector/route" element={guard(<CollectorRoute />, "collector")} />
           <Route path="/collector/lots" element={guard(<CollectorLots />, "collector")} />
 
           {/* Business */}
@@ -76,7 +84,11 @@ export default function App() {
           <Route path="/factory/lots" element={guard(<FactoryLots />, "factory")} />
           <Route path="/factory/orders" element={guard(<FactoryOrders />, "factory")} />
 
+          <Route path="/factory/forecasts" element={guard(<Forecasts />, "factory")} />
+
           {/* Admin */}
+          <Route path="/admin/impact" element={guard(<Impact />, "admin")} />
+          <Route path="/admin/alerts" element={guard(<Alerts />, "admin")} />
           <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />
 
           {/* Default redirect */}

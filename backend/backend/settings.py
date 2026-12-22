@@ -32,6 +32,8 @@ INSTALLED_APPS = [
     "notifications",
     "business",
     "lots",
+    # Sprint 4
+    "analytics",
 ]
 
 MIDDLEWARE = [
@@ -118,3 +120,7 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Sprint 4: road distances of the collector's route (OpenStreetMap). The default is OSRM's public
+# demonstration server; it only receives coordinates. Empty: straight-line distances, nothing is sent.
+OSRM_URL = env("OSRM_URL", default="https://router.project-osrm.org").rstrip("/")

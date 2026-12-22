@@ -18,6 +18,7 @@ const LINKS = {
   ],
   collector: [
     "/collector/pickups",
+    "/collector/route",
     "/collector/validate",
     "/collector/business-pickups",
     "/collector/lots",
@@ -33,9 +34,10 @@ const LINKS = {
   factory: [
     "/factory/lots",
     "/factory/orders",
+    "/factory/forecasts",
     "/business/eco-points",
   ],
-  admin: ["/admin/pending"],
+  admin: ["/admin/impact", "/admin/pending", "/admin/alerts"],
 };
 
 export default function Navbar() {

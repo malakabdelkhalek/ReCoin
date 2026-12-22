@@ -212,8 +212,8 @@ class DirectoryView(APIView):
     permission_classes = [IsApproved]
 
     def get(self, request):
-        users = User.objects.filter(role__in=["business", "factory"], is_approved=True).select_related(
-            "business_profile")
+        users = User.objects.filter(role__in=["business", "factory"], is_approved=True).exclude(
+            username__startswith="sim_").select_related("business_profile")  # not the simulated ones
         now = timezone.now()
         featured_ids = set(VisibilityPurchase.objects.filter(
             kind="featured", starts_at__lte=now, ends_at__gt=now).values_list("business_id", flat=True))
