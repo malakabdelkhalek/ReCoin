@@ -11,7 +11,7 @@
 .hero, .fact { color: #fff; }
 .hero::before, .fact::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.35), transparent 22%, transparent 40%, rgba(0, 0, 0, 0.72)); }
 .fact::before { background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.8)); }
-.hero { min-height: 100vh; min-height: 100svh; }
+.hero { min-height: 100vh; min-height: 100svh; padding-top: 96px; }
 .hero h1 { max-width: 9.5em; }
 .hero-photo { position: absolute !important; inset: 0; z-index: -2; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
 .hero-photo[data-on="true"] { opacity: 1; }

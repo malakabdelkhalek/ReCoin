@@ -49,7 +49,7 @@ export default function RecycleStory() {
   return (
     <section ref={section} className={still ? "story story-still" : "story"}>
       <div className="story-stage">
-        <canvas ref={canvas} className="story-canvas" aria-hidden="true" />
+        <canvas ref={canvas} className="story-canvas" hidden={failed} aria-hidden="true" />
         {failed && <StillStory step={step} />}
         {t.story.map((s, i) => (
           <div key={i} className="story-panel" ref={(el) => { if (el) panels.current[i] = el; }}>

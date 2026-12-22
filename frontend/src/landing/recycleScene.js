@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
+import createRenderer from "../bins/createRenderer";
 import loadModels from "../bins/loadModels";
 
 // What is in the box: node of recoin.glb, position, rotation, size
@@ -66,8 +67,8 @@ function pointOnCoin(rand, out) {
 }
 
 export async function createRecycleScene(canvas, { flakes = 900, mirror = false } = {}) {
+  const renderer = createRenderer(canvas); // first: no need to download the models if it fails
   const models = await loadModels();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
 

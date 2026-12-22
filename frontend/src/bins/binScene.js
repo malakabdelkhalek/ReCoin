@@ -8,6 +8,7 @@
  */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import createRenderer from "./createRenderer";
 import loadModels from "./loadModels";
 import { look } from "./categories";
 
@@ -32,8 +33,8 @@ function drawing(size, draw) {
 }
 
 export async function createBinScene(canvas, materials, { still = false, onLayout } = {}) {
+  const renderer = createRenderer(canvas); // first: no need to download the models if it fails
   const models = await loadModels();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();

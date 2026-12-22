@@ -56,7 +56,7 @@ export default function Intro({ onDone }) {
 
   return (
     <div ref={dialog} tabIndex={-1} className="intro" role="dialog" aria-modal="true" aria-label={t.intro.label} data-leaving={leaving} {...box}>
-      <canvas ref={canvas} className="intro-canvas" aria-hidden="true" data-on={step === 2 || step === 4} />
+      <canvas ref={canvas} className="intro-canvas" hidden={failed} aria-hidden="true" data-on={step === 2 || step === 4} />
       {failed && (step === 2 || step === 4) && <StillStory step={step / 2} />}
       <div className="intro-photo" data-on={step === 1} style={background("jendouba")} />
       <div className="intro-photo" data-on={step === 3} style={background("sidi")} />
