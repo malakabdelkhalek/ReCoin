@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { homeFor } from "../../utils/home";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -24,16 +25,12 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(form.username, form.password);
-      // Redirect based on role
-      const home = {
-        admin: "/admin/pending",
-        citizen: "/wallet",
-        collector: "/collector/pickups",
-        business: "/business/offers",
-      };
-      navigate(user.is_approved ? home[user.role] || "/profile" : "/profile");
+      navigate(homeFor(user));
     } catch (err) {
-      setError("Invalid credentials.");
+      setError(
+        err.response?.status === 401 ? "Wrong username or password."
+          : err.response ? "Something went wrong. Please try again."
+            : "Can't reach the server. Check that it is running.");
     } finally {
       setLoading(false);
     }

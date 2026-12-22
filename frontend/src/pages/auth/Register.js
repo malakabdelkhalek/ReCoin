@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../../api/axios";
+import { apiError } from "../../utils/errors";
 
 const ROLES = ["citizen", "business", "collector", "factory"];
 
@@ -26,7 +27,7 @@ export default function Register() {
         state: { message: "Account created. Please log in." },
       });
     } catch (err) {
-      setError(err.response?.data || "Registration failed.");
+      setError(apiError(err, "Registration failed."));
     } finally {
       setLoading(false);
     }
@@ -55,11 +56,11 @@ export default function Register() {
         {/* Non-citizen accounts need admin approval — let the user know */}
         {form.role !== "citizen" && (
           <p style={styles.notice}>
-            ℹ️ {form.role.charAt(0).toUpperCase() + form.role.slice(1)} accounts require admin approval before you can log in.
+            ℹ️ {form.role.charAt(0).toUpperCase() + form.role.slice(1)} accounts are checked by an admin first. You can log in, and your tools open once you are approved.
           </p>
         )}
 
-        {error && <p style={styles.error}>{JSON.stringify(error)}</p>}
+        {error && <p style={styles.error}>{error}</p>}
         <button type="submit" disabled={loading} style={styles.button}>
           {loading ? "Creating account…" : "Register"}
         </button>

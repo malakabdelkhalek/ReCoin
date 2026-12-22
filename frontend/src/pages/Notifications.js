@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import ui from "../styles/ui";
 
-const ICONS = { pickup: "🚚", collection: "✅", coins: "🪙", offer: "🎁", coupon: "🎟️", account: "👤" };
+const ICONS = { pickup: "🚚", collection: "✅", coins: "🪙", offer: "🎁", coupon: "🎟️", account: "👤", eco_points: "🌱", lot: "📦", order: "🏭" };
 
 export default function Notifications() {
   const [items, setItems] = useState([]);

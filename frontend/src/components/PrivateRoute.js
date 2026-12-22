@@ -10,5 +10,8 @@ export default function PrivateRoute({ children, role }) {
   const allowed = Array.isArray(role) ? role : role ? [role] : null;
   if (allowed && !allowed.includes(user.role)) return <Navigate to="/profile" replace />;
 
+  // Partners waiting for approval only have their profile and notifications
+  if (allowed && !user.is_approved) return <Navigate to="/profile" replace />;
+
   return children;
 }

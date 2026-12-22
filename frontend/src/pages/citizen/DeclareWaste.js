@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import api from "../../api/axios";
+import { apiError } from "../../utils/errors";
 
 export default function DeclareWaste() {
   const [materials, setMaterials] = useState([]);
@@ -23,6 +24,7 @@ export default function DeclareWaste() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const formElement = e.currentTarget;
     setError(null);
     setSuccess(false);
 
@@ -38,9 +40,10 @@ export default function DeclareWaste() {
       });
       setDeclarations([created, ...declarations]);
       setForm({ material: "", quantity: "", photo: null });
+      formElement.reset(); // also empties the photo field
       setSuccess(true);
     } catch (err) {
-      setError("Failed to submit declaration.");
+      setError(apiError(err, "Failed to submit declaration."));
     }
   };
 

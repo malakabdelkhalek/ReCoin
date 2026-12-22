@@ -14,9 +14,13 @@ export default function Wallet() {
       .catch(() => setError("Could not load your wallet."));
   }, []);
 
-  const copy = () => {
-    navigator.clipboard?.writeText(wallet.qr_code);
-    setCopied(true);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(wallet.qr_code);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy your code:", wallet.qr_code); // the browser refused: let the user copy it by hand
+    }
   };
 
   if (error) return <div style={ui.container}><p style={ui.error}>{error}</p></div>;

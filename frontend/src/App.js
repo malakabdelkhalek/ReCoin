@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { homeFor } from "./utils/home";
 import PrivateRoute from "./components/PrivateRoute";
 import Navbar from "./components/Navbar";
 import Login from "./pages/auth/Login";
@@ -25,6 +26,12 @@ import PendingAccounts from "./pages/admin/PendingAccounts";
 import "leaflet/dist/leaflet.css";
 
 const guard = (element, role) => <PrivateRoute role={role}>{element}</PrivateRoute>;
+
+// Unknown address or logo: go to the user's own first page
+function Home() {
+  const { user } = useAuth();
+  return <Navigate to={homeFor(user)} replace />;
+}
 
 export default function App() {
   return (
@@ -66,7 +73,7 @@ export default function App() {
           <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />
 
           {/* Default redirect */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Home />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

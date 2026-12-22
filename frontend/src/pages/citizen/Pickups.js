@@ -2,12 +2,9 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
+import { localDate } from "../../utils/dates";
 
-const tomorrow = () => {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d.toISOString().slice(0, 10);
-};
+const tomorrow = () => localDate(1);
 
 export default function Pickups() {
   const [declarations, setDeclarations] = useState([]);
@@ -103,6 +100,7 @@ export default function Pickups() {
         </form>
       )}
       {message && <p style={ui.success}>{message}</p>}
+      {error && available.length === 0 && <p style={ui.error}>{error}</p>}
 
       <h3>My pickup requests</h3>
       {requests.length === 0 ? <p>No requests yet.</p> : requests.map((r) => (

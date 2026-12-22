@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axios";
+import { apiError } from "../../utils/errors";
 
 export default function Profile() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const [form, setForm] = useState({ phone: user.phone, address: user.address });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
@@ -18,11 +19,10 @@ export default function Profile() {
     setSaved(false);
     try {
       const { data } = await api.patch("/users/profile/", form);
-      // Update stored user so Navbar reflects changes
-      localStorage.setItem("user", JSON.stringify({ ...user, ...data }));
+      updateUser(data);
       setSaved(true);
-    } catch {
-      setError("Failed to update profile.");
+    } catch (err) {
+      setError(apiError(err, "Failed to update profile."));
     }
   };
 

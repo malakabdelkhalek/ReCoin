@@ -14,8 +14,11 @@ export default function FactoryOrders() {
 
   const trace = async (o) => {
     if (details[o.id]) return setDetails({ ...details, [o.id]: null });
-    const r = await api.get(`/lots/orders/${o.id}/`);
-    setDetails({ ...details, [o.id]: r.data.traceability });
+    setError(null);
+    try {
+      const r = await api.get(`/lots/orders/${o.id}/`);
+      setDetails({ ...details, [o.id]: r.data.traceability });
+    } catch (err) { setError(apiError(err)); }
   };
 
   const cancel = async (o) => {

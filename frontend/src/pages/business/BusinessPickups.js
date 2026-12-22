@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import ui, { Badge, WEEKDAYS, currentPosition } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
+import { localDate } from "../../utils/dates";
 
 // US11 (regular pickups) + US12 (bulky items)
 const EMPTY_SCHEDULE = { materials: [], weekday: 0, time_slot: "Morning", address: "", note: "", latitude: null, longitude: null };
@@ -126,7 +127,7 @@ export default function BusinessPickups() {
         <textarea name="description" style={ui.input} rows={2} required placeholder="What should be removed? (e.g. old espresso machine, 4 chairs)"
           value={bulky.description} onChange={setB} />
         <div style={ui.row}>
-          <input name="date" type="date" style={ui.input} required value={bulky.date} onChange={setB} />
+          <input name="date" type="date" min={localDate()} style={ui.input} required value={bulky.date} onChange={setB} />
           <select name="time_slot" style={ui.input} value={bulky.time_slot} onChange={setB}>
             <option>Morning</option><option>Afternoon</option><option>Evening</option>
           </select>

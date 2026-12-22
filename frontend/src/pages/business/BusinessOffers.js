@@ -35,8 +35,13 @@ export default function BusinessOffers() {
   };
 
   const toggle = async (o) => {
-    await api.patch(`/rewards/business/offers/${o.id}/`, { is_active: !o.is_active });
-    load();
+    setError(null);
+    try {
+      await api.patch(`/rewards/business/offers/${o.id}/`, { is_active: !o.is_active });
+      load();
+    } catch (err) {
+      setError(apiError(err));
+    }
   };
 
   return (

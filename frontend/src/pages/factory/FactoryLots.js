@@ -38,8 +38,11 @@ export default function FactoryLots() {
   };
 
   const toggleNeed = async (n) => {
-    await api.patch(`/lots/needs/${n.id}/`, { is_active: !n.is_active });
-    loadNeeds();
+    setError(null);
+    try {
+      await api.patch(`/lots/needs/${n.id}/`, { is_active: !n.is_active });
+      loadNeeds();
+    } catch (err) { setError(apiError(err)); }
   };
 
   const order = async (lot) => {

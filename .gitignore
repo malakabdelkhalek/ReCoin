@@ -9,3 +9,6 @@ build/
 .DS_Store
 .vscode/
 .idea/
+
+# Photos uploaded by users
+backend/media/

@@ -15,6 +15,7 @@ const LINKS = {
     ["/collector/validate", "Scan & Validate"],
     ["/collector/business-pickups", "Business Pickups"],
     ["/collector/lots", "Lots"],
+    ["/map", "Map"],
   ],
   business: [
     ["/business/offers", "My Offers"],
