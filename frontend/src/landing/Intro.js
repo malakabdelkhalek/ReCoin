@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import LanguageSwitch from "../components/LanguageSwitch";
 import { useLanguage } from "../i18n/LanguageContext";
 import { background, photo } from "./media";
+import StillStory from "./StillStory";
 import useRecycleScene from "./useRecycleScene";
 
 // Start of each step, in seconds: hello, Tunisia today, things break into flakes, what we protect, the Coin
@@ -17,7 +18,7 @@ export default function Intro({ onDone }) {
   const dialog = useRef(null);
   const done = useRef(onDone);
   done.current = onDone;
-  const canvas = useRecycleScene({ mirror: rtl, still: false, onReady: (s) => { scene.current = s; } });
+  const { canvas, failed } = useRecycleScene({ mirror: rtl, still: false, onReady: (s) => { scene.current = s; } });
 
   useEffect(() => {
     ["jendouba", "sidi"].forEach((key) => { new Image().src = photo(key); }); // loaded during the greeting
@@ -56,6 +57,7 @@ export default function Intro({ onDone }) {
   return (
     <div ref={dialog} tabIndex={-1} className="intro" role="dialog" aria-modal="true" aria-label={t.intro.label} data-leaving={leaving} {...box}>
       <canvas ref={canvas} className="intro-canvas" aria-hidden="true" data-on={step === 2 || step === 4} />
+      {failed && (step === 2 || step === 4) && <StillStory step={step / 2} />}
       <div className="intro-photo" data-on={step === 1} style={background("jendouba")} />
       <div className="intro-photo" data-on={step === 3} style={background("sidi")} />
       <p key={step} className="intro-text" data-photo={covered} data-center={step === 0}>{t.intro.steps[step]}</p>

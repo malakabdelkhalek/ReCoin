@@ -9,11 +9,11 @@
 .bin small { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--ink-soft); font-size: 0.84rem; }
 .bin[aria-pressed="true"] strong { background: var(--ink); color: #fff; }
 
-/* No 3D on this device: a plain list of the same buttons */
-.bins-flat { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; height: auto; margin-bottom: 24px; }
-.bins-flat .bin { position: static; padding: 14px; border: 1px solid var(--line); border-inline-start: 8px solid var(--bin); background: var(--sheet); }
-.bins-flat .bin span { position: static; text-align: start; }
-.bins-flat .bin small { justify-content: flex-start; }
+/* No 3D on this device: pictures of the same bins */
+.bins-flat { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); justify-items: center; height: auto; margin-bottom: 32px; }
+.bins-flat .bin { position: static; width: 100%; max-width: 200px; }
+.bins-flat .bin span { position: static; }
+.still-bin { display: block; width: 100%; aspect-ratio: 236 / 450; background-size: 1200% 100%; background-repeat: no-repeat; background-position: 0 0; }
 
 .declare { max-width: 1240px; margin: 0 auto; padding: 40px 20px 72px; }
 .declare h2 { margin-bottom: 4px; }
@@ -28,6 +28,7 @@
 .stepper button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; }
 
 @media (max-width: 700px) {
+  .bins-flat { grid-template-columns: repeat(4, 1fr); gap: 0 2px; }
   .bins:not(.bins-flat) { height: 490px; margin-bottom: 44px; }
   .bin span { top: 100%; inset-inline: -12px; }
   .bin strong { padding: 0 4px; font-size: 0.8rem; }

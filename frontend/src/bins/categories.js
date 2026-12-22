@@ -14,6 +14,8 @@ const ORDER = Object.keys(CATEGORIES);
 const OTHER = { color: "#4a5157", model: null };
 
 export const categoryOf = (name) => ORDER.find((key) => CATEGORIES[key].match.test(name)) || null;
+// Pictures of the bin for devices without 3D: 12 frames side by side, from closed to open with the object fallen in
+export const strip = (name) => `${process.env.PUBLIC_URL}/models/still/${categoryOf(name) || "other"}.webp`;
 export const look = (name) => CATEGORIES[categoryOf(name)] || OTHER;
 
 // Same order everywhere, unknown materials last

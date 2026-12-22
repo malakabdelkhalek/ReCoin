@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
+import StillStory from "./StillStory";
 import useRecycleScene from "./useRecycleScene";
 
 const RANGES = [[0, 0.27], [0.31, 0.68], [0.73, 1.01]]; // part of the scroll during which each text shows
@@ -17,7 +18,8 @@ export default function RecycleStory() {
   const scene = useRef(null);
   const [still] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const update = useRef(() => {});
-  const canvas = useRecycleScene({ mirror: rtl, still, onReady: (s) => { scene.current = s; update.current(); } });
+  const [step, setStep] = useState(0);
+  const { canvas, failed } = useRecycleScene({ mirror: rtl, still, onReady: (s) => { scene.current = s; update.current(); } });
 
   useEffect(() => {
     if (still) return undefined;
@@ -25,6 +27,7 @@ export default function RecycleStory() {
       const box = section.current.getBoundingClientRect();
       const p = Math.min(1, Math.max(0, -box.top / (box.height - window.innerHeight || 1)));
       scene.current?.setProgress(p);
+      setStep(p < 0.29 ? 0 : p < 0.7 ? 1 : 2);
       panels.current.forEach((el, i) => {
         const v = Math.max(0, visibility(RANGES[i], p));
         el.style.opacity = v;
@@ -47,6 +50,7 @@ export default function RecycleStory() {
     <section ref={section} className={still ? "story story-still" : "story"}>
       <div className="story-stage">
         <canvas ref={canvas} className="story-canvas" aria-hidden="true" />
+        {failed && <StillStory step={step} />}
         {t.story.map((s, i) => (
           <div key={i} className="story-panel" ref={(el) => { if (el) panels.current[i] = el; }}>
             <h2>{s.title}</h2>

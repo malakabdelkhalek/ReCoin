@@ -100,8 +100,9 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
     if (b.waiting && b.item && b.angle < OPEN * 0.6 && time >= b.next) {
       const o = b.item.clone(true);
       const n = b.waiting + b.falling.length;
-      o.position.set(((n * 37) % 7 - 3) * 0.018, 1.62, 0.02);
-      o.rotation.set(0.25, 0.4 + n * 1.7, ((n * 53) % 9 - 4) * 0.09);
+      o.position.set(((n * 37) % 7 - 3) * 0.012, 1.62, -0.05);
+      o.scale.setScalar(0.9);
+      o.rotation.set(0.12, 0.4 + n * 1.7, ((n * 53) % 9 - 4) * 0.09);
       b.body.add(o);
       b.falling.push({ o, v: -0.2, spin: ((n * 29) % 5 - 2) * 0.9 });
       b.waiting -= 1;
@@ -111,8 +112,8 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
       f.v -= 7.5 * dt;
       f.o.position.y += f.v * dt;
       f.o.rotation.z += f.spin * dt;
-      f.o.rotation.x += f.spin * 0.6 * dt;
-      if (f.o.position.y > 0.3) return true;
+      f.o.rotation.x += f.spin * 0.15 * dt;
+      if (f.o.position.y > 0.42) return true;
       b.body.remove(f.o);
       b.hopSpeed -= 0.55; // the bin gives a little under the weight
       return false;

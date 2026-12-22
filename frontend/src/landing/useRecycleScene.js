@@ -1,9 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Loads Three.js only when the canvas comes near the screen, and draws only while it is visible.
-// onReady(scene) is called once. Without WebGL nothing happens and the texts are enough.
+// onReady(scene) is called once. failed: this device can't draw in 3D, show StillStory instead.
 export default function useRecycleScene({ mirror, still, onReady }) {
   const canvas = useRef(null);
+  const [failed, setFailed] = useState(false);
   const ready = useRef(onReady);
   ready.current = onReady;
 
@@ -22,8 +23,9 @@ export default function useRecycleScene({ mirror, still, onReady }) {
         scene = made;
         ready.current?.(scene);
         if (still) scene.still(0); else scene.start();
-      } catch {
-        // no WebGL on this device
+      } catch (error) {
+        console.warn("ReCoin: no 3D on this device, showing pictures.", error);
+        if (alive) setFailed(true);
       }
     };
     const observer = new IntersectionObserver(([e]) => {
@@ -40,5 +42,5 @@ export default function useRecycleScene({ mirror, still, onReady }) {
     };
   }, [mirror, still]);
 
-  return canvas;
+  return { canvas, failed };
 }
