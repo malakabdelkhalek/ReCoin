@@ -13,6 +13,14 @@
 .fact::before { background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.8)); }
 .hero { min-height: 100vh; min-height: 100svh; }
 .hero h1 { max-width: 9.5em; }
+.hero-photo { position: absolute !important; inset: 0; z-index: -2; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
+.hero-photo[data-on="true"] { opacity: 1; }
+.hero { isolation: isolate; }
+.hero::before { z-index: -1; }
+.hero-words { min-width: 0; }
+.hero-tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 26px; }
+.hero-tabs button { padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; cursor: pointer; }
+.hero-tabs button[aria-pressed="true"] { border-color: #fff; font-weight: 640; }
 .hero-calc { flex: none; width: 310px; padding: 18px 20px; border-radius: 6px; background: #fff; color: var(--ink); }
 .hero-calc > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hero-calc > div + div { margin-top: 14px; align-items: baseline; }
@@ -20,8 +28,6 @@
 .hero-calc > div + .btn { margin-top: 16px; }
 .hero-calc strong { font-size: 2.4rem; font-weight: 520; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .hero-calc small { color: var(--ink-soft); white-space: nowrap; }
-.stepper { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; }
-.stepper button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; }
 .stepper output { min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
 .fact h2 { max-width: 13em; }
 .fact p { flex: none; margin: 0; }
@@ -32,7 +38,7 @@
 .end { align-items: flex-start; }
 .end h2 { max-width: 8em; }
 
-/* ---------- the bottle that becomes a Coin ---------- */
+/* ---------- the things that become a Coin ---------- */
 .story { height: 360vh; background: #fff; }
 .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .story-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -78,7 +84,10 @@
 
 @media (max-width: 860px) {
   .shot { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 22px; padding-bottom: 28px; }
-  .hero { background-position: 46% center; }
+  .hero-words { width: 100%; }
+  .hero-tabs { flex-wrap: nowrap; gap: 20px; margin: 14px -20px 0; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+  .hero-tabs button { white-space: nowrap; }
+  .hero-photo { background-position: 46% center; }
   .hero-calc { width: 100%; max-width: 360px; }
   .spend, .end { justify-content: flex-start; padding-top: 48px; }
   .end { background-position: 68% center; }

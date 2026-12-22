@@ -34,6 +34,8 @@ MATERIALS = [
     ("Aluminum Can", "unit", "3", "1"),
     ("Cardboard", "kg", "2", "2"),
     ("Textile", "kg", "4", "3"),
+    ("Glass Bottle", "unit", "2", "1"),
+    ("Electronics & Batteries", "kg", "15", "5"),
 ]
 
 # Sprint 3: public listing of businesses/factories (name, category, longitude, latitude)
@@ -45,8 +47,8 @@ PROFILES = {
 
 POINTS = [
     ("Point Vert Bourguiba", "Avenue Habib Bourguiba", 10.1815, 36.8008, "Plastic, Cans, Cardboard"),
-    ("Point Vert Lafayette", "Place Lafayette", 10.1806, 36.8150, "Plastic, Used Oil"),
-    ("Point Vert Lac 1", "Les Berges du Lac", 10.2318, 36.8330, "Plastic, Cans, Used Oil, Cardboard"),
+    ("Point Vert Lafayette", "Place Lafayette", 10.1806, 36.8150, "Plastic, Used Oil, Glass"),
+    ("Point Vert Lac 1", "Les Berges du Lac", 10.2318, 36.8330, "Plastic, Cans, Used Oil, Cardboard, Glass, Electronics"),
 ]
 
 

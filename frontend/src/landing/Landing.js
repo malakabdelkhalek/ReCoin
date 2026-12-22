@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
-import BottleStory from "./BottleStory";
-import HeroCalc from "./HeroCalc";
+import Hero from "./Hero";
 import Intro from "./Intro";
 import { PHOTOS, background } from "./media";
+import RecycleStory from "./RecycleStory";
 import "./landing.css";
 
 const SEEN = "intro_seen";
@@ -28,17 +28,14 @@ export default function Landing() {
     <main className="landing" {...box}>
       {intro && <Intro onDone={closeIntro} />}
 
-      <section className="shot hero" style={background("hero")}>
-        <h1>{t.hero.title}</h1>
-        <HeroCalc />
-      </section>
+      <Hero paused={intro} />
 
       <section className="shot fact" style={background("jendouba")}>
         <h2>{t.fact.title}</h2>
         <p><a href={FACT_SOURCE} target="_blank" rel="noreferrer">{t.fact.source}</a><br />{t.fact.photo}</p>
       </section>
 
-      <BottleStory />
+      <RecycleStory />
 
       <section className="shot spend" style={background("sidi")}>
         <h2>{t.spend.title}</h2>
@@ -55,7 +52,7 @@ export default function Landing() {
         ))}
       </section>
 
-      <section className="shot end" style={background("hand")}>
+      <section className="shot end" style={background("glass")}>
         <h2>{t.end.title}</h2>
         <Link className="btn btn-ink" to="/register">{t.hero.join}</Link>
       </section>

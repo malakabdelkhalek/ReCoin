@@ -1,95 +1,118 @@
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import api from "../../api/axios";
+import BinPicker from "../../bins/BinPicker";
+import { sortMaterials } from "../../bins/categories";
+import { materialName, unitName } from "../../bins/names";
+import { fill, useLanguage } from "../../i18n/LanguageContext";
 import { apiError } from "../../utils/errors";
 import ui, { Badge } from "../../styles/ui";
 
 export default function DeclareWaste() {
+  const { t, box } = useLanguage();
+  const d = t.declare;
   const [materials, setMaterials] = useState([]);
-  const [form, setForm] = useState({ material: "", quantity: "", photo: null });
+  const [material, setMaterial] = useState(null);
+  const [quantity, setQuantity] = useState("1");
+  const [photo, setPhoto] = useState(null);
   const [declarations, setDeclarations] = useState([]);
-  const [success, setSuccess] = useState(false);
+  const [sent, setSent] = useState(null); // the last declaration, for the success message
   const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const bins = useRef(null);
+  const form = useRef(null);
 
   useEffect(() => {
-    api.get("/waste/materials/").then((r) => setMaterials(r.data));
-    api.get("/waste/declarations/").then((r) => setDeclarations(r.data));
+    api.get("/waste/materials/").then((r) => setMaterials(sortMaterials(r.data))).catch((err) => setError(apiError(err, d.failed)));
+    api.get("/waste/declarations/").then((r) => setDeclarations(r.data)).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handlePhoto = (e) => {
-    setForm({ ...form, photo: e.target.files[0] });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const formElement = e.currentTarget;
+  const choose = (m) => {
+    setSent(null);
     setError(null);
-    setSuccess(false);
+    if (material?.id === m.id) { bins.current?.toss(); return; }
+    setMaterial(m);
+    setQuantity("1");
+    setPhoto(null);
+  };
 
-    // Use FormData because we may have a file
-    const data = new FormData();
-    data.append("material", form.material);
-    data.append("quantity", form.quantity);
-    if (form.photo) data.append("photo", form.photo);
+  // On a phone the form can be below the screen
+  useEffect(() => {
+    if (material) form.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [material]);
 
+  const add = (step) => {
+    setQuantity(String(Math.max(1, Math.floor(Number(quantity) || 0) + step)));
+    if (step > 0) bins.current?.toss();
+  };
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const data = new FormData(); // because there may be a file
+    data.append("material", material.id);
+    data.append("quantity", quantity);
+    if (photo) data.append("photo", photo);
     try {
-      const { data: created } = await api.post("/waste/declarations/", data, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const { data: created } = await api.post("/waste/declarations/", data, { headers: { "Content-Type": "multipart/form-data" } });
       setDeclarations([created, ...declarations]);
-      setForm({ material: "", quantity: "", photo: null });
-      formElement.reset(); // also empties the photo field
-      setSuccess(true);
+      setSent(created);
+      setMaterial(null); // the lid closes
     } catch (err) {
-      setError(apiError(err, "Failed to submit declaration."));
+      setError(apiError(err, d.failed));
+    } finally {
+      setBusy(false);
     }
   };
 
+  const coins = (Number(quantity) || 0) * Number(material?.coins_per_unit || 0);
   return (
-    <div style={ui.container}>
-      <h2>Declare Waste</h2>
-      <form onSubmit={handleSubmit} style={ui.form}>
-        <select name="material" value={form.material} onChange={handleChange}
-          required style={ui.input}>
-          <option value="">Select material…</option>
-          {materials.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name} — {m.coins_per_unit} coins/{m.unit}
-            </option>
-          ))}
-        </select>
-        <input name="quantity" type="number" min="0.01" step="0.01"
-          placeholder="Quantity" value={form.quantity}
-          onChange={handleChange} required style={ui.input} />
-        <label style={{ display: "flex", flexDirection: "column", ...ui.muted }}>
-          Photo (optional)
-          <input type="file" accept="image/*" onChange={handlePhoto} style={{ marginTop: 4 }} />
-        </label>
-        {success && <p style={ui.success}>Declaration submitted! A collector will verify it.</p>}
-        {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" style={ui.button}>Submit Declaration</button>
-      </form>
+    <div className="declare" {...box}>
+      <h2>{d.title}</h2>
+      <p style={ui.muted}>{d.help}</p>
+      {materials.length > 0 && <BinPicker ref={bins} materials={materials} value={material?.id ?? null} onChange={choose} />}
 
-      <h3>My Declarations</h3>
-      {declarations.length === 0 ? (
-        <p>No declarations yet.</p>
-      ) : (
+      <div className="declare-form" aria-live="polite">
+        {sent && <p style={{ ...ui.success, textAlign: "center" }}>{fill(d.sent, { what: materialName(sent.material_name, t) })}</p>}
+        {error && <p style={ui.error}>{error}</p>}
+        {material && (
+          <form ref={form} onSubmit={submit} style={{ ...ui.form, marginBottom: 0 }}>
+            <div className="declare-amount">
+              <label htmlFor="quantity">{fill(d.howMuch, { what: materialName(material.name, t) })}</label>
+              <span className="stepper" dir="ltr">
+                <button type="button" aria-label={d.less} disabled={Number(quantity) <= 1} onClick={() => add(-1)}><Minus size={18} /></button>
+                <input id="quantity" name="quantity" type="number" inputMode="decimal" min="0.01" step="0.01" required
+                  value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                <button type="button" aria-label={d.more} onClick={() => add(1)}><Plus size={18} /></button>
+              </span>
+              <span>{unitName(material.unit, t)}</span>
+              <span className="declare-coins">{coins.toLocaleString("en", { maximumFractionDigits: 2 })} {t.hero.coins}</span>
+            </div>
+            <label style={{ display: "flex", flexDirection: "column", ...ui.muted }}>
+              {d.photo}
+              <input key={material.id} type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files[0])} style={{ marginTop: 4 }} />
+            </label>
+            <button type="submit" style={ui.button} disabled={busy}>{d.submit}</button>
+            <p style={{ ...ui.muted, margin: 0 }}>{d.note}</p>
+          </form>
+        )}
+      </div>
+
+      <h3>{d.mine}</h3>
+      {declarations.length === 0 ? <p>{d.none}</p> : (
         <table style={ui.table}>
           <thead>
-            <tr>
-              <th style={ui.th}>Material</th><th style={ui.th}>Quantity</th><th style={ui.th}>Status</th><th style={ui.th}>Date</th>
-            </tr>
+            <tr>{d.columns.map((c) => <th key={c} style={{ ...ui.th, textAlign: "start" }}>{c}</th>)}</tr>
           </thead>
           <tbody>
-            {declarations.map((d) => (
-              <tr key={d.id}>
-                <td style={ui.td}>{d.material_name}</td>
-                <td style={ui.td}>{d.quantity}</td>
-                <td style={ui.td}><Badge status={d.status} /></td>
-                <td style={ui.td}>{new Date(d.created_at).toLocaleDateString()}</td>
+            {declarations.map((x) => (
+              <tr key={x.id}>
+                <td style={ui.td}>{materialName(x.material_name, t)}</td>
+                <td style={ui.td}>{Number(x.quantity)}</td>
+                <td style={ui.td}><Badge status={x.status} label={d.status[x.status]} /></td>
+                <td style={ui.td}>{new Date(x.created_at).toLocaleDateString("en-GB")}</td>
               </tr>
             ))}
           </tbody>

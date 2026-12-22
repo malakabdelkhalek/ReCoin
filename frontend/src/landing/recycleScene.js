@@ -1,23 +1,26 @@
 /**
- * The 3D scene of the landing page: a plastic bottle breaks into flakes
- * (that is how PET is really recycled) and the flakes become a Coin.
+ * The 3D scene of the landing page: a box full of recyclables breaks into flakes and the flakes become a Coin.
  *
- * createBottleScene(canvas) returns { setProgress(0..1), setPointer(x, y), resize, start, stop, dispose }.
+ * createRecycleScene(canvas) returns a promise of { setProgress(0..1), setPointer(x, y), resize, start, stop, still, dispose }.
  */
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js";
+import loadModels from "../bins/loadModels";
 
-const PROFILE = [ // radius, height: the outline of the bottle, from the base to the neck
-  [0.001, -1.62], [0.4, -1.7], [0.55, -1.64], [0.6, -1.5], [0.6, -1.1], [0.555, -1.04], [0.6, -0.98],
-  [0.6, -0.72], [0.555, -0.66], [0.6, -0.6], [0.6, 0.42], [0.555, 0.48], [0.6, 0.54], [0.59, 0.74],
-  [0.52, 0.98], [0.39, 1.2], [0.27, 1.36], [0.22, 1.44], [0.22, 1.52], [0.26, 1.53], [0.26, 1.57], [0.21, 1.58],
-  [0.21, 1.72],
+// What is in the box: node of recoin.glb, position, rotation, size
+const THINGS = [
+  ["Cardboard", [0, -1.62, 0], [0, 0.42, 0], 5.6],
+  ["Plastic", [-0.42, -0.62, -0.16], [0.05, 0.3, 0.2], 5.2],
+  ["Glass", [0.32, -0.66, -0.28], [-0.05, 0, -0.16], 5.2],
+  ["Oil", [0.02, -0.72, 0.14], [0.08, -0.5, 0.06], 4.6],
+  ["Textile", [0.66, -1.02, 0.28], [0.16, 0.5, -0.3], 4.6],
+  ["Aluminium", [-1.12, -1.62, 0.95], [0, 0.4, 0], 4.6],
+  ["Electronics", [0.72, -1.62, 1.12], [-0.12, -0.2, 0], 4.2],
 ];
-const PLASTICS = ["#cfe8ff", "#8cc4ff", "#4f97f0", "#a8c3d2", "#6fd0a2", "#7fb8e8"];
 const BRASS = new THREE.Color("#e3a72f");
 const COIN_RADIUS = 1.3;
 const COIN_DEPTH = 0.2;
-const CLEAR = 0.17; // opacity of the plastic
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -55,29 +58,6 @@ function coinFace(flip) {
   });
 }
 
-function label() {
-  return canvasTexture(2048, 512, (g, w, h) => {
-    g.fillStyle = "#16191b"; g.fillRect(0, 0, w, h);
-    g.fillStyle = "#e3a72f"; g.fillRect(0, h - 56, w, 26);
-    g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = "800 190px 'Archivo Variable', Arial, sans-serif";
-    [0.25, 0.75].forEach((x) => g.fillText("ReCoin", w * x, h * 0.46));
-  });
-}
-
-// A random point on the surface of the bottle
-function pointOnBottle(rand, out) {
-  const y = -1.66 + rand() * 3.36;
-  let r = 0.2;
-  for (let i = 1; i < PROFILE.length; i++) {
-    const [r0, y0] = PROFILE[i - 1], [r1, y1] = PROFILE[i];
-    if (y >= y0 && y <= y1 && y1 > y0) { r = r0 + ((y - y0) / (y1 - y0)) * (r1 - r0); break; }
-  }
-  if (r < 0.3 && rand() < 0.5) return pointOnBottle(rand, out); // fewer flakes on the thin neck
-  const a = rand() * Math.PI * 2;
-  return out.set(Math.cos(a) * r, y, Math.sin(a) * r);
-}
-
 function pointOnCoin(rand, out) {
   const a = rand() * Math.PI * 2;
   if (rand() < 0.2) return out.set(Math.cos(a) * COIN_RADIUS, Math.sin(a) * COIN_RADIUS, (rand() - 0.5) * COIN_DEPTH);
@@ -85,7 +65,8 @@ function pointOnCoin(rand, out) {
   return out.set(Math.cos(a) * r, Math.sin(a) * r, (rand() < 0.5 ? -1 : 1) * COIN_DEPTH / 2);
 }
 
-export function createBottleScene(canvas, { flakes = 900, mirror = false } = {}) {
+export async function createRecycleScene(canvas, { flakes = 900, mirror = false } = {}) {
+  const models = await loadModels();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -105,38 +86,19 @@ export function createBottleScene(canvas, { flakes = 900, mirror = false } = {})
   const rig = new THREE.Group();
   scene.add(rig);
 
-  // ---------- the bottle ----------
-  const bottle = new THREE.Group();
-  const points = PROFILE.map(([r, y]) => new THREE.Vector2(r, y));
-  const plastic = new THREE.MeshPhysicalMaterial({
-    color: "#cfe9ff", roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
-    transparent: true, opacity: CLEAR, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.7,
+  // ---------- the things to recycle ----------
+  const things = new THREE.Group();
+  const meshes = [];
+  THINGS.forEach(([name, position, rotation, size]) => {
+    const o = models.getObjectByName(name).clone(true);
+    o.position.set(...position); o.rotation.set(...rotation); o.scale.setScalar(size);
+    o.userData.size = size;
+    things.add(o);
   });
-  // Edge colour of the plastic: set --rim in landing.css to suit the background
-  const rim = getComputedStyle(canvas).getPropertyValue("--rim").trim() || "#46718a";
-  const shell = new THREE.LatheGeometry(points, 72);
-  bottle.add(new THREE.Mesh(shell, plastic));
-  // Clear plastic is mostly visible at its edges: brighten the surface where it turns away
-  const shine = new THREE.ShaderMaterial({
-    uniforms: { strength: { value: 1 }, rim: { value: new THREE.Color(rim).convertLinearToSRGB() } }, transparent: true, depthWrite: false,
-    side: THREE.DoubleSide,
-    vertexShader: `varying vec3 n; varying vec3 e;
-      void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; e = -p.xyz; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform float strength; uniform vec3 rim; varying vec3 n; varying vec3 e;
-      void main() { float f = pow(1.0 - abs(dot(normalize(n), normalize(e))), 2.6);
-        gl_FragColor = vec4(rim, f * 0.9 * strength); }`,
-  });
-  bottle.add(new THREE.Mesh(shell, shine));
-  const labelMaterial = new THREE.MeshStandardMaterial({ map: label(), roughness: 0.45, transparent: true });
-  labelMaterial.map.colorSpace = THREE.SRGBColorSpace;
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.61, 0.61, 0.86, 72, 1, true), labelMaterial);
-  band.position.y = -0.09;
-  band.rotation.y = -Math.PI / 2; // the name faces the reader
-  bottle.add(band);
-  const capMaterial = new THREE.MeshStandardMaterial({ color: "#2f6fe0", roughness: 0.4, transparent: true });
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.24, 40), capMaterial);
-  bottle.add(cap);
-  rig.add(bottle);
+  things.position.y = 0.28;
+  rig.add(things);
+  things.updateMatrixWorld(true);
+  things.traverse((o) => o.isMesh && meshes.push(o));
 
   // ---------- the Coin ----------
   const metal = { color: BRASS, metalness: 1, roughness: 0.34, envMapIntensity: 1.9 };
@@ -157,18 +119,35 @@ export function createBottleScene(canvas, { flakes = 900, mirror = false } = {})
 
   // ---------- the flakes ----------
   const rand = randomizer(20261222);
+  // A random point on one of the things, with the colour of its material
+  const samplers = meshes.map((o) => {
+    o.geometry.computeBoundingBox();
+    const d = o.geometry.boundingBox.getSize(new THREE.Vector3()).multiplyScalar(o.getWorldScale(new THREE.Vector3()).x);
+    const sampler = new MeshSurfaceSampler(o).build();
+    sampler.randomFunction = rand;
+    return { o, sampler, color: o.material.color.clone(), weight: d.x * d.y + d.y * d.z + d.x * d.z };
+  });
+  // The light is set for the metal of the Coin: too strong for plain colours
+  meshes.forEach((o) => { o.material = o.material.clone(); o.material.color.multiplyScalar(0.5); });
+  const total = samplers.reduce((sum, x) => sum + x.weight, 0);
+  function pointOnThings() {
+    let pick = rand() * total, k = 0;
+    while (k < samplers.length - 1 && (pick -= samplers[k].weight) > 0) k++;
+    const from = new THREE.Vector3();
+    samplers[k].sampler.sample(from);
+    return { from: from.applyMatrix4(samplers[k].o.matrixWorld), color: samplers[k].color };
+  }
   const flakeMaterial = new THREE.MeshPhysicalMaterial({
     roughness: 0.22, metalness: 0.15, clearcoat: 0.7, flatShading: true, envMapIntensity: 1.3,
   });
   const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.085, 0.085, 0.014, 3), flakeMaterial, flakes);
   mesh.frustumCulled = false;
   const data = Array.from({ length: flakes }, () => ({
-    from: pointOnBottle(rand, new THREE.Vector3()),
+    ...pointOnThings(),
     to: pointOnCoin(rand, new THREE.Vector3()),
     out: new THREE.Vector3(rand() - 0.5, (rand() - 0.5) * 0.9, rand() - 0.5).normalize().multiplyScalar(0.7 + rand() * 1.5),
     axis: new THREE.Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(),
     spin: 3 + rand() * 9, delay: rand() * 0.16, size: 0.55 + rand() * 0.9,
-    color: new THREE.Color(PLASTICS[Math.floor(rand() * PLASTICS.length)]),
   }));
   rig.add(mesh);
 
@@ -180,16 +159,12 @@ export function createBottleScene(canvas, { flakes = 900, mirror = false } = {})
 
   function pose() {
     const p = progress;
-    // Bottle: whole at the start, gone once the flakes have taken its place
-    const whole = 1 - smooth(0.13, 0.24, p);
-    bottle.visible = whole > 0.01;
-    plastic.opacity = CLEAR * whole;
-    shine.uniforms.strength.value = whole;
-    labelMaterial.opacity = whole;
-    capMaterial.opacity = 1 - smooth(0.2, 0.32, p);
-    const off = smooth(0.05, 0.3, p);
-    cap.position.set(off * 0.9, 1.68 + Math.sin(off * Math.PI) * 0.7 - off * 0.2, off * 0.3);
-    cap.rotation.set(off * 2.4, 0, -off * 3.2);
+    // The things shrink one after the other while flakes take their place
+    things.children.forEach((o, i) => {
+      const left = 1 - smooth(0.1 + i * 0.012, 0.18 + i * 0.012, p);
+      o.visible = left > 0.01;
+      o.scale.setScalar(o.userData.size * Math.max(0.001, left));
+    });
 
     // Flakes
     const grow = smooth(0.1, 0.2, p) * (1 - smooth(0.76, 0.84, p));
@@ -222,9 +197,9 @@ export function createBottleScene(canvas, { flakes = 900, mirror = false } = {})
     rig.position.set(baseX, baseY + Math.sin(time * 0.8) * 0.04, 0);
     rig.scale.setScalar(baseScale);
     rig.rotation.set(
-      tiltY * 0.25 + 0.06,
+      tiltY * 0.25 + 0.06 + 0.22 * (1 - turn),
       tiltX * 0.5 + (1 - turn) * (Math.sin(time * 0.35) * 0.18 - 0.3) + turn * (Math.PI * 2 - 0.35) + Math.sin(time * 0.6) * 0.18 * turn,
-      -0.16 * (1 - smooth(0.5, 0.8, p))
+      -0.05 * (1 - smooth(0.5, 0.8, p))
     );
   }
 
@@ -266,9 +241,10 @@ export function createBottleScene(canvas, { flakes = 900, mirror = false } = {})
     still(p) { target = progress = p; pose(); renderer.render(scene, camera); },
     dispose() {
       api.stop();
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        [].concat(o.material || []).forEach((mat) => { mat.map?.dispose(); mat.bumpMap?.dispose(); mat.dispose(); });
+      meshes.forEach((o) => o.material.dispose());
+      [coin, mesh].forEach((o) => { // the models of the things are shared with other pages
+        o.geometry.dispose();
+        [].concat(o.material).forEach((mat) => { mat.bumpMap?.dispose(); mat.dispose(); });
       });
       env.dispose(); pmrem.dispose(); renderer.dispose();
     },

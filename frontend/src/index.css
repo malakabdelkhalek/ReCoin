@@ -94,7 +94,7 @@ tbody tr:hover { background: var(--foil); }
 
 /* ---------- login and register ---------- */
 .auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 64px); }
-.auth-side { padding: 40px 48px; background: #e4e6e6 url("../public/media/hand.jpg") 62% center / cover; }
+.auth-side { padding: 40px 48px; color: #fff; background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15) 75%), url("../public/media/textile.jpg") center / cover; }
 .auth-side strong { display: block; max-width: 9em; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .auth-form { align-self: center; justify-self: center; width: 100%; max-width: 420px; padding: 40px 24px; }
 .auth-form form { display: flex; flex-direction: column; gap: 14px; }

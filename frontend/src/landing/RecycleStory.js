@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
-import useBottleScene from "./useBottleScene";
+import useRecycleScene from "./useRecycleScene";
 
 const RANGES = [[0, 0.27], [0.31, 0.68], [0.73, 1.01]]; // part of the scroll during which each text shows
 
@@ -10,14 +10,14 @@ function visibility([from, to], p) {
   return Math.min(from === 0 ? 1 : (p - from) / fade, to > 1 ? 1 : (to - p) / fade, 1);
 }
 
-export default function BottleStory() {
+export default function RecycleStory() {
   const { t, rtl } = useLanguage();
   const section = useRef(null);
   const panels = useRef([]);
   const scene = useRef(null);
   const [still] = useState(() => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
   const update = useRef(() => {});
-  const canvas = useBottleScene({ mirror: rtl, still, onReady: (s) => { scene.current = s; update.current(); } });
+  const canvas = useRecycleScene({ mirror: rtl, still, onReady: (s) => { scene.current = s; update.current(); } });
 
   useEffect(() => {
     if (still) return undefined;

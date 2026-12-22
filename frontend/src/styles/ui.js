@@ -53,12 +53,12 @@ export function currentPosition() {
   });
 }
 
-export function Badge({ status }) {
+export function Badge({ status, label }) {
   return (
     <span style={{
       background: STATUS_COLORS[status] || "#5f6d68", color: "white", borderRadius: 6,
       padding: "3px 9px", fontSize: "0.8rem", textTransform: "capitalize",
-    }}>{status}</span>
+    }}>{label || status}</span>
   );
 }
 

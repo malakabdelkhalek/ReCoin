@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import LanguageSwitch from "../components/LanguageSwitch";
 import { useLanguage } from "../i18n/LanguageContext";
 import { background, photo } from "./media";
-import useBottleScene from "./useBottleScene";
+import useRecycleScene from "./useRecycleScene";
 
-// Start of each step, in seconds: hello, Tunisia today, the bottle breaks, what we protect, the Coin
+// Start of each step, in seconds: hello, Tunisia today, things break into flakes, what we protect, the Coin
 const STARTS = [0, 3, 7, 10, 13.6];
 const END = 17;
 const between = (a, b, t) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -17,7 +17,7 @@ export default function Intro({ onDone }) {
   const dialog = useRef(null);
   const done = useRef(onDone);
   done.current = onDone;
-  const canvas = useBottleScene({ mirror: rtl, still: false, onReady: (s) => { scene.current = s; } });
+  const canvas = useRecycleScene({ mirror: rtl, still: false, onReady: (s) => { scene.current = s; } });
 
   useEffect(() => {
     ["jendouba", "sidi"].forEach((key) => { new Image().src = photo(key); }); // loaded during the greeting
