@@ -59,7 +59,7 @@ export default function Wallet() {
               <tr key={t.id}>
                 <td style={ui.td}>{new Date(t.created_at).toLocaleString()}</td>
                 <td style={ui.td}>{t.description}</td>
-                <td style={{ ...ui.td, fontWeight: "bold", color: t.amount >= 0 ? "var(--glass)" : "var(--danger)" }}>
+                <td style={{ ...ui.td, fontWeight: "bold", color: t.amount >= 0 ? "var(--ok)" : "var(--danger)" }}>
                   {t.amount >= 0 ? "+" : ""}{Number(t.amount).toFixed(2)}
                 </td>
               </tr>

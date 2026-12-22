@@ -1,47 +1,74 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useLanguage } from "../i18n/LanguageContext";
 import BottleStory from "./BottleStory";
-import Calculator from "./Calculator";
-import Roles from "./Roles";
-import { PHOTOS, VIDEO, mediaUrl } from "./media";
+import HeroCalc from "./HeroCalc";
+import Intro from "./Intro";
+import { PHOTOS, background } from "./media";
 import "./landing.css";
 
+const SEEN = "intro_seen";
+const FACT_SOURCE = "https://kapitalis.com/tunisie/2026/06/05/tunisie-13-000-metres-cubes-de-dechets-ramasses-sur-les-plages/";
+
 export default function Landing() {
-  const [loaded, setLoaded] = useState([]); // photos really on the page, so only those are credited
-  const [video, setVideo] = useState("loading");
-  const onPhoto = useCallback((key) => setLoaded((l) => (l.includes(key) ? l : [...l, key])), []);
-  const calm = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const credits = [
-    ...loaded.map((k) => PHOTOS[k]).filter((p) => p.credit),
-    ...(video === "ready" ? [VIDEO] : []),
-  ];
+  const { t, box } = useLanguage();
+  // Plays by itself on the first visit only, and never for people who asked for less motion
+  const [intro, setIntro] = useState(() =>
+    !localStorage.getItem(SEEN) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
+  const closeIntro = () => {
+    localStorage.setItem(SEEN, "1");
+    setIntro(false);
+  };
+  const replay = () => {
+    window.scrollTo(0, 0);
+    setIntro(true);
+  };
 
   return (
-    <main className="landing">
+    <main className="landing" {...box}>
+      {intro && <Intro onDone={closeIntro} />}
+
+      <section className="shot hero" style={background("hero")}>
+        <h1>{t.hero.title}</h1>
+        <HeroCalc />
+      </section>
+
+      <section className="shot fact" style={background("jendouba")}>
+        <h2>{t.fact.title}</h2>
+        <p><a href={FACT_SOURCE} target="_blank" rel="noreferrer">{t.fact.source}</a><br />{t.fact.photo}</p>
+      </section>
+
       <BottleStory />
-      <Calculator />
-      <Roles onPhoto={onPhoto} />
-      <section className="trace">
-        {video === "missing" ? <div className="trace-media flakes flakes-factory" /> : (
-          <video className="trace-media" src={mediaUrl(VIDEO.file)} muted loop playsInline autoPlay={!calm} controls={calm}
-            onLoadedData={() => setVideo("ready")} onError={() => setVideo("missing")} />
-        )}
-        <div className="trace-text">
-          <h2>Follow a lot back to where it started.</h2>
-          <p>Collected items are grouped into lots. The factory that orders one sees each collection inside it, with its date and quantity.</p>
-        </div>
+
+      <section className="shot spend" style={background("sidi")}>
+        <h2>{t.spend.title}</h2>
+        <p>{t.spend.text}</p>
       </section>
-      <section className="join">
-        <h2>Start with the bottle on your table.</h2>
-        <Link className="btn btn-coin" to="/register">Create an account</Link>
+
+      <section className="roles">
+        {Object.entries(t.roles).map(([key, r]) => (
+          <div key={key}>
+            <h3>{r.name}</h3>
+            <p>{r.text}</p>
+            <Link to={`/register?role=${key}`}>{r.join}</Link>
+          </div>
+        ))}
       </section>
+
+      <section className="shot end" style={background("hand")}>
+        <h2>{t.end.title}</h2>
+        <Link className="btn btn-ink" to="/register">{t.hero.join}</Link>
+      </section>
+
       <footer className="site-footer">
-        <p>ReCoin is a student web project by Tasnim Ahmadi, Malak Abdelkhalek and Ayoub Ben Tili, TEK-UP University, 2026/2027.</p>
-        {credits.length > 0 && (
-          <p>Photos and video: {credits.map((c, i) => (
-            <span key={c.file}>{i > 0 && ", "}<a href={c.url} target="_blank" rel="noreferrer">{c.credit}</a></span>
-          ))}</p>
-        )}
+        <p>{t.footer.about}</p>
+        <p>
+          {t.footer.photos}{" "}
+          {Object.values(PHOTOS).filter((p, i, all) => all.findIndex((q) => q.credit === p.credit) === i).map((p, i) => (
+            <span key={p.file}>{i > 0 && ", "}<a href={p.url} target="_blank" rel="noreferrer">{p.credit}</a></span>
+          ))} (Pexels)
+        </p>
+        <button type="button" onClick={replay}>{t.intro.again}</button>
       </footer>
     </main>
   );

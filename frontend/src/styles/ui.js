@@ -1,15 +1,15 @@
 import { Leaf } from "lucide-react";
 
 // Shared styles of every page inside the app. The colours are defined in index.css.
-export const GREEN = "var(--glass)";
+export const GREEN = "var(--ok)";
 
 const ui = {
   container: { maxWidth: 960, margin: "0 auto", padding: "40px 20px 72px" },
   form: { display: "flex", flexDirection: "column", gap: 14, marginBottom: 32, padding: 20, background: "var(--sheet)", border: "1px solid var(--line)", borderRadius: 14 },
   row: { display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" },
   input: { padding: "11px 12px", fontSize: "1rem", borderRadius: 8, border: "1px solid #8fa19b" },
-  button: { padding: "12px 20px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 10, cursor: "pointer", fontSize: "1rem", fontWeight: 650 },
-  smallButton: { padding: "9px 15px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
+  button: { padding: "12px 20px", backgroundColor: "var(--glass)", color: "white", border: "none", borderRadius: 10, cursor: "pointer", fontSize: "1rem", fontWeight: 650 },
+  smallButton: { padding: "9px 15px", backgroundColor: "var(--glass)", color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
   ghostButton: { padding: "9px 15px", background: "var(--sheet)", color: "var(--danger)", border: "1px solid currentColor", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
   card: { border: "1px solid var(--line)", borderRadius: 14, padding: 18, marginBottom: 12, background: "var(--sheet)" },
   table: { width: "100%", borderCollapse: "collapse", background: "var(--sheet)", border: "1px solid var(--line)" },

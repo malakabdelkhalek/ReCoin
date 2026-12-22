@@ -91,5 +91,5 @@ export default function Offers() {
 const styles = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 },
   banner: { background: "var(--glass-tint)", padding: 12, borderRadius: 6 },
-  promo: { background: "var(--brass-tint)", border: "1px solid var(--brass)", padding: 10, borderRadius: 6, marginBottom: 8 },
+  promo: { background: "var(--brass-tint)", border: "1px solid var(--line)", padding: 10, borderRadius: 6, marginBottom: 8 },
 };

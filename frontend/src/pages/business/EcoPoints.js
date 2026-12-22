@@ -145,7 +145,7 @@ export default function EcoPoints() {
               <tr key={t.id}>
                 <td style={ui.td}>{new Date(t.created_at).toLocaleString()}</td>
                 <td style={ui.td}>{t.description}</td>
-                <td style={{ ...ui.td, color: Number(t.amount) >= 0 ? "var(--glass)" : "var(--danger)" }}>
+                <td style={{ ...ui.td, color: Number(t.amount) >= 0 ? "var(--ok)" : "var(--danger)" }}>
                   {Number(t.amount) >= 0 ? "+" : ""}{Number(t.amount)}
                 </td>
               </tr>
@@ -158,6 +158,6 @@ export default function EcoPoints() {
 }
 
 const styles = {
-  big: { fontSize: "2.4rem", fontWeight: "bold", color: "var(--glass)", margin: "8px 0" },
+  big: { fontSize: "2.4rem", fontWeight: "bold", color: "var(--ok)", margin: "8px 0" },
   head: { display: "flex", justifyContent: "space-between", alignItems: "center" },
 };

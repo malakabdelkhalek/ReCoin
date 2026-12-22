@@ -4,11 +4,14 @@ import api from "../../api/axios";
 import { apiError } from "../../utils/errors";
 import AuthLayout from "../../components/AuthLayout";
 import ui from "../../styles/ui";
+import { useLanguage } from "../../i18n/LanguageContext";
 
 const ROLES = ["citizen", "business", "collector", "factory"];
 
 export default function Register() {
   const navigate = useNavigate();
+  const t = useLanguage().t.auth;
+  const nav = useLanguage().t.nav;
   const [params] = useSearchParams(); // the landing page links here with ?role=…
   const wanted = params.get("role");
   const [form, setForm] = useState({
@@ -28,48 +31,48 @@ export default function Register() {
     try {
       await api.post("/users/register/", form);
       navigate("/login", {
-        state: { message: "Account created. Please log in." },
+        state: { created: true },
       });
     } catch (err) {
-      setError(apiError(err, "Registration failed."));
+      setError(apiError(err, t.registerFailed));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <AuthLayout message="One account. Every bottle counts.">
-      <h2>Create your ReCoin account</h2>
+    <AuthLayout message={t.registerSide}>
+      <h2>{t.registerTitle}</h2>
       <form onSubmit={handleSubmit}>
-        <input name="username" placeholder="Username" aria-label="Username" value={form.username}
+        <input name="username" placeholder={t.username} aria-label={t.username} value={form.username}
           onChange={handleChange} required style={ui.input} />
-        <input name="email" type="email" placeholder="Email" aria-label="Email" value={form.email}
+        <input name="email" type="email" placeholder={t.email} aria-label={t.email} value={form.email}
           onChange={handleChange} required style={ui.input} />
-        <input name="password" type="password" placeholder="Password" aria-label="Password" value={form.password}
+        <input name="password" type="password" placeholder={t.password} aria-label={t.password} value={form.password}
           onChange={handleChange} required style={ui.input} />
-        <select name="role" aria-label="Account type" value={form.role} onChange={handleChange} style={ui.input}>
+        <select name="role" aria-label={t.type} value={form.role} onChange={handleChange} style={ui.input}>
           {ROLES.map((r) => (
-            <option key={r} value={r}>{r.charAt(0).toUpperCase() + r.slice(1)}</option>
+            <option key={r} value={r}>{t[r]}</option>
           ))}
         </select>
-        <input name="phone" placeholder="Phone (optional)" aria-label="Phone (optional)" value={form.phone}
+        <input name="phone" placeholder={t.phone} aria-label={t.phone} value={form.phone}
           onChange={handleChange} style={ui.input} />
-        <input name="address" placeholder="Address (optional)" aria-label="Address (optional)" value={form.address}
+        <input name="address" placeholder={t.address} aria-label={t.address} value={form.address}
           onChange={handleChange} style={ui.input} />
 
         {/* Non-citizen accounts need admin approval — let the user know */}
         {form.role !== "citizen" && (
           <p style={{ ...ui.muted, background: "var(--glass-tint)", padding: 12, borderRadius: 8, margin: 0 }}>
-            {form.role.charAt(0).toUpperCase() + form.role.slice(1)} accounts are checked by an admin first. You can log in, and your tools open once you are approved.
+            {t.approval}
           </p>
         )}
 
         {error && <p style={ui.error}>{error}</p>}
         <button type="submit" disabled={loading} style={ui.button}>
-          {loading ? "Creating account…" : "Register"}
+          {loading ? t.registerBusy : nav.register}
         </button>
       </form>
-      <p>Already have an account? <Link to="/login">Log in</Link></p>
+      <p>{t.hasAccount} <Link to="/login">{nav.login}</Link></p>
     </AuthLayout>
   );
 }

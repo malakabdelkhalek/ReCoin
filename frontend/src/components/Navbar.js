@@ -2,41 +2,45 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useLanguage } from "../i18n/LanguageContext";
 import CoinIcon from "./CoinIcon";
+import LanguageSwitch from "./LanguageSwitch";
 import NotificationBell from "./NotificationBell";
 
+// Their names are in i18n/texts.js
 const LINKS = {
   citizen: [
-    ["/declare", "Declare Waste"],
-    ["/pickups", "Pickups"],
-    ["/wallet", "My Coins"],
-    ["/offers", "Offers"],
-    ["/map", "Map"],
+    "/declare",
+    "/pickups",
+    "/wallet",
+    "/offers",
+    "/map",
   ],
   collector: [
-    ["/collector/pickups", "Pickup Requests"],
-    ["/collector/validate", "Scan & Validate"],
-    ["/collector/business-pickups", "Business Pickups"],
-    ["/collector/lots", "Lots"],
-    ["/map", "Map"],
+    "/collector/pickups",
+    "/collector/validate",
+    "/collector/business-pickups",
+    "/collector/lots",
+    "/map",
   ],
   business: [
-    ["/business/offers", "My Offers"],
-    ["/business/coupons", "Coupons"],
-    ["/business/pickups", "Pickups"],
-    ["/business/eco-points", "Eco Points"],
-    ["/map", "Map"],
+    "/business/offers",
+    "/business/coupons",
+    "/business/pickups",
+    "/business/eco-points",
+    "/map",
   ],
   factory: [
-    ["/factory/lots", "Lots"],
-    ["/factory/orders", "Orders"],
-    ["/business/eco-points", "Eco Points"],
+    "/factory/lots",
+    "/factory/orders",
+    "/business/eco-points",
   ],
-  admin: [["/admin/pending", "Pending Accounts"]],
+  admin: ["/admin/pending"],
 };
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { t, box } = useLanguage();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false); // phone menu
@@ -48,23 +52,24 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="nav">
+    <nav className={!user && pathname === "/" ? "nav nav-over" : "nav"} {...box}>
       <Link to="/" className="nav-brand"><CoinIcon size={30} />ReCoin</Link>
+      <LanguageSwitch />
       {user && <NotificationBell />}
-      <button className="nav-toggle" type="button" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"}
+      <button className="nav-toggle" type="button" aria-expanded={open} aria-label={open ? t.nav.close : t.nav.open}
         onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       <div className="nav-links" data-open={open}>
         {user ? (
           <>
             {user.is_approved &&
-              (LINKS[user.role] || []).map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+              (LINKS[user.role] || []).map((to) => <NavLink key={to} to={to}>{t.links[to]}</NavLink>)}
             <NavLink to="/profile">{user.username}</NavLink>
-            <button type="button" onClick={handleLogout}>Logout</button>
+            <button type="button" onClick={handleLogout}>{t.nav.logout}</button>
           </>
         ) : (
           <>
-            <NavLink to="/login">Login</NavLink>
-            <NavLink to="/register">Register</NavLink>
+            <NavLink to="/login">{t.nav.login}</NavLink>
+            <NavLink to="/register">{t.nav.register}</NavLink>
           </>
         )}
       </div>

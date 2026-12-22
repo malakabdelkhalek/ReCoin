@@ -1,14 +1,14 @@
-# Landing page photos and video
+# Landing page photos
 
-Put these files here, with exactly these names. Credits and links are in `src/landing/media.js`.
+All from Pexels. Credits and links are in `src/landing/media.js`.
 
-| File | Suggested source |
+These copies are about 1500 px wide. For a sharper page, download the originals ("Large" size) and save them under the same names.
+
+| File | Source |
 |---|---|
-| `citizen.jpg` | https://unsplash.com/photos/CIItgnBEOgw |
-| `collector.jpg` | https://www.pexels.com/photo/cleaner-holding-bag-with-plastic-bottles-12491634/ |
-| `business.jpg` | https://www.pexels.com/photo/cashier-taking-orders-from-customers-4921259/ |
-| `factory.jpg` | "Bales of compressed cardboard" by Jenya Shportiak: https://unsplash.com/s/photos/paper-recycling |
-| `sorting.mp4` | https://www.pexels.com/video/workers-sorting-out-trash-in-a-conveyor-in-a-recycling-plant-3195440/ |
+| `hero.jpg` | https://www.pexels.com/photo/crop-man-crushing-plastic-bottle-4498091/ |
+| `jendouba.jpg` | https://www.pexels.com/photo/pollution-river-tunisia-28386679/ |
+| `sidi-bou-said.jpg` | https://www.pexels.com/photo/cafe-patio-overlooking-sea-in-sidi-bou-said-20190776/ |
+| `hand.jpg` (background made neutral) | https://www.pexels.com/photo/photo-of-a-person-s-hand-holding-a-bottle-of-water-8217498/ |
 
-Choose the "Medium" photo size and the HD video, not 4K, so the page stays fast.
-Without a file, the page shows a coloured panel instead.
+To use a team photo on the first screen, replace `hero.jpg` and change its credit in `media.js`.

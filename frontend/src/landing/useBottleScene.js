@@ -1,0 +1,42 @@
+import { useEffect, useRef } from "react";
+
+// Loads Three.js only when the canvas comes near the screen, and draws only while it is visible.
+// onReady(scene) is called once. Without WebGL nothing happens and the texts are enough.
+export default function useBottleScene({ mirror, still, onReady }) {
+  const canvas = useRef(null);
+  const ready = useRef(onReady);
+  ready.current = onReady;
+
+  useEffect(() => {
+    let scene = null, alive = true, loading = false;
+    const resize = () => { scene?.resize(); if (still) scene?.still(0); };
+    const load = async () => {
+      loading = true;
+      try {
+        const [{ createBottleScene }] = await Promise.all([
+          import("./bottleScene"), document.fonts?.load("800 100px 'Archivo Variable'"),
+        ]);
+        if (!alive) return;
+        scene = createBottleScene(canvas.current, { flakes: window.innerWidth < 860 ? 480 : 900, mirror });
+        ready.current?.(scene);
+        if (still) scene.still(0); else scene.start();
+      } catch {
+        // no WebGL on this device
+      }
+    };
+    const observer = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !loading) load();
+      else if (scene && !still) { if (e.isIntersecting) scene.start(); else scene.stop(); }
+    }, { rootMargin: "300px" });
+    observer.observe(canvas.current);
+    window.addEventListener("resize", resize);
+    return () => {
+      alive = false;
+      observer.disconnect();
+      window.removeEventListener("resize", resize);
+      scene?.dispose();
+    };
+  }, [mirror, still]);
+
+  return canvas;
+}

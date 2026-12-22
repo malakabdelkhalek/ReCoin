@@ -13,7 +13,7 @@ const PROFILE = [ // radius, height: the outline of the bottle, from the base to
   [0.52, 0.98], [0.39, 1.2], [0.27, 1.36], [0.22, 1.44], [0.22, 1.52], [0.26, 1.53], [0.26, 1.57], [0.21, 1.58],
   [0.21, 1.72],
 ];
-const PLASTICS = ["#cfe8ff", "#8cc4ff", "#4f97f0", "#f2f7f6", "#6fd0a2", "#ffffff"];
+const PLASTICS = ["#cfe8ff", "#8cc4ff", "#4f97f0", "#a8c3d2", "#6fd0a2", "#7fb8e8"];
 const BRASS = new THREE.Color("#e3a72f");
 const COIN_RADIUS = 1.3;
 const COIN_DEPTH = 0.2;
@@ -57,7 +57,7 @@ function coinFace(flip) {
 
 function label() {
   return canvasTexture(2048, 512, (g, w, h) => {
-    g.fillStyle = "#0c5a45"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#16191b"; g.fillRect(0, 0, w, h);
     g.fillStyle = "#e3a72f"; g.fillRect(0, h - 56, w, 26);
     g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle";
     g.font = "800 190px 'Archivo Variable', Arial, sans-serif";
@@ -85,7 +85,7 @@ function pointOnCoin(rand, out) {
   return out.set(Math.cos(a) * r, Math.sin(a) * r, (rand() < 0.5 ? -1 : 1) * COIN_DEPTH / 2);
 }
 
-export function createBottleScene(canvas, { flakes = 900 } = {}) {
+export function createBottleScene(canvas, { flakes = 900, mirror = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
@@ -112,17 +112,19 @@ export function createBottleScene(canvas, { flakes = 900 } = {}) {
     color: "#cfe9ff", roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
     transparent: true, opacity: CLEAR, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.7,
   });
+  // Edge colour of the plastic: set --rim in landing.css to suit the background
+  const rim = getComputedStyle(canvas).getPropertyValue("--rim").trim() || "#46718a";
   const shell = new THREE.LatheGeometry(points, 72);
   bottle.add(new THREE.Mesh(shell, plastic));
   // Clear plastic is mostly visible at its edges: brighten the surface where it turns away
   const shine = new THREE.ShaderMaterial({
-    uniforms: { strength: { value: 1 } }, transparent: true, depthWrite: false,
+    uniforms: { strength: { value: 1 }, rim: { value: new THREE.Color(rim).convertLinearToSRGB() } }, transparent: true, depthWrite: false,
     side: THREE.DoubleSide,
     vertexShader: `varying vec3 n; varying vec3 e;
       void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; e = -p.xyz; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform float strength; varying vec3 n; varying vec3 e;
+    fragmentShader: `uniform float strength; uniform vec3 rim; varying vec3 n; varying vec3 e;
       void main() { float f = pow(1.0 - abs(dot(normalize(n), normalize(e))), 2.6);
-        gl_FragColor = vec4(0.86, 0.96, 1.0, f * 0.9 * strength); }`,
+        gl_FragColor = vec4(rim, f * 0.9 * strength); }`,
   });
   bottle.add(new THREE.Mesh(shell, shine));
   const labelMaterial = new THREE.MeshStandardMaterial({ map: label(), roughness: 0.45, transparent: true });
@@ -251,10 +253,10 @@ export function createBottleScene(canvas, { flakes = 900 } = {}) {
       camera.aspect = w / h;
       camera.position.set(0, 0, 9);
       camera.updateProjectionMatrix();
-      // Wide screens: object on the right, text on the left. Phones: object above the text.
+      // Wide screens: object on the right, text on the left (the opposite for Arabic script). Phones: object above the text.
       const wide = w > 860;
       const halfWidth = Math.tan((15 * Math.PI) / 180) * 9 * camera.aspect;
-      baseX = wide ? halfWidth * 0.45 : 0;
+      baseX = wide ? halfWidth * 0.45 * (mirror ? -1 : 1) : 0;
       baseY = wide ? -0.12 : 0.85;
       baseScale = wide ? 1.02 : 0.58;
     },

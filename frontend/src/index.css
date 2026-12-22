@@ -1,16 +1,18 @@
 @import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource-variable/readex-pro";
 
 :root {
-  --glass: #0c5a45;        /* bottle glass: brand and main buttons */
-  --glass-deep: #083e31;
-  --glass-tint: #dcebe5;
-  --foil: #edf1f0;         /* aluminium: page background */
+  --glass: #16191b;        /* main buttons */
+  --ok: #0b6b4c;           /* success, positive amounts */
+  --glass-deep: #000;
+  --glass-tint: #f1f2f3;   /* neutral highlight */
+  --foil: #fafafa;         /* page background */
   --sheet: #ffffff;
-  --line: #cfd9d6;
-  --ink: #10231d;
-  --ink-soft: #50635c;
+  --line: #dfe2e4;
+  --ink: #16191b;
+  --ink-soft: #575e63;
   --brass: #e3a72f;        /* Coins only */
-  --brass-tint: #fbf0d8;
+  --brass-tint: #f1f2f3;
   --pet: #2459bd;          /* links and information */
   --danger: #b3261e;
   --font: "Archivo Variable", "Segoe UI", Arial, sans-serif;
@@ -27,8 +29,8 @@ body {
   background: var(--foil);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3 { font-stretch: 116%; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
-h2 { font-size: 2rem; font-weight: 720; margin: 0 0 12px; }
+h1, h2, h3 { font-stretch: 104%; line-height: 1.12; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { font-size: 2.2rem; font-weight: 560; margin: 0 0 12px; }
 h3 { font-size: 1.2rem; font-weight: 680; margin: 36px 0 12px; }
 p { max-width: 68ch; }
 a { color: var(--pet); }
@@ -48,54 +50,55 @@ tbody tr:hover { background: var(--foil); }
   position: sticky; top: 0; z-index: 1000;
   display: flex; align-items: center; gap: 8px 24px;
   min-height: 64px; padding: 8px 24px;
-  background: var(--glass); color: #fff;
+  background: #fff; color: var(--ink); border-bottom: 1px solid var(--line);
 }
 .nav a { color: inherit; text-decoration: none; }
-.nav-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 1.3rem; font-weight: 780; font-stretch: 116%; }
+.nav-brand { display: flex; align-items: center; gap: 10px; margin-inline-end: auto; font-size: 1.3rem; font-weight: 700; letter-spacing: -0.03em; }
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-links a, .nav-links button { padding: 9px 12px; border-radius: 8px; font-weight: 560; white-space: nowrap; }
-.nav-links a:hover { background: rgba(255, 255, 255, 0.12); }
-.nav-links a[aria-current="page"] { background: var(--glass-deep); }
-.nav-links button { background: none; border: 1px solid rgba(255, 255, 255, 0.5); color: #fff; cursor: pointer; margin-left: 8px; }
-.nav-bell { position: relative; display: inline-flex; }
-.nav-bell span { position: absolute; top: 0; right: 0; min-width: 19px; padding: 0 5px; border-radius: 10px; background: var(--brass); color: var(--ink); font-size: 0.75rem; font-weight: 700; text-align: center; }
-.nav-toggle { display: none; background: none; border: 0; color: #fff; padding: 10px; cursor: pointer; line-height: 0; }
-.nav :focus-visible { outline-color: #fff; }
+.nav-links a:hover { background: var(--glass-tint); }
+.nav-links a[aria-current="page"] { background: var(--glass-tint); font-weight: 700; }
+.nav-links button { background: none; border: 1px solid #9aa1a6; cursor: pointer; margin-inline-start: 8px; }
+.nav-bell { position: relative; display: inline-flex; padding: 9px; }
+.nav-bell span { position: absolute; top: 1px; inset-inline-start: 21px; min-width: 17px; padding: 0 4px; line-height: 17px; border-radius: 10px; background: var(--brass); color: var(--ink); font-size: 0.75rem; font-weight: 700; text-align: center; }
+.nav-toggle { display: none; background: none; border: 0; padding: 10px; cursor: pointer; line-height: 0; }
 
 @media (max-width: 1080px) {
   .nav { flex-wrap: wrap; padding: 6px 16px; }
   .nav-toggle { display: block; }
+  .nav { gap: 4px; }
   .nav-links { display: none; width: 100%; flex-direction: column; align-items: stretch; padding-bottom: 12px; }
   .nav-links[data-open="true"] { display: flex; }
-  .nav-links a, .nav-links button { padding: 13px 12px; margin: 0; text-align: left; }
+  .nav-links a, .nav-links button { padding: 13px 12px; margin: 0; text-align: start; }
 }
+
+/* Language choice */
+.lang { direction: ltr; display: flex; padding: 3px; border-radius: 8px; background: rgba(255, 255, 255, 0.92); box-shadow: inset 0 0 0 1px var(--line); }
+.lang button { min-width: 38px; padding: 7px 9px; border: 0; border-radius: 6px; background: none; color: var(--ink-soft); font-size: 0.9rem; line-height: 1.2; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+@media (max-width: 480px) { .lang { padding: 2px; } .lang button { min-width: 0; padding: 7px; font-size: 0.82rem; } .nav-brand { font-size: 1.15rem; gap: 7px; } .nav { padding-inline: 12px; } }
+
+/* On the landing page the menu lies over the first photo */
+.nav-over { position: absolute; inset-inline: 0; top: 0; background: none; border: 0; color: #fff; }
+.nav-over .nav-links a:hover { background: rgba(255, 255, 255, 0.16); }
+@media (max-width: 1080px) { .nav-over:has(.nav-links[data-open="true"]) { background: #fff; color: var(--ink); } }
+
+/* Tunisian */
+[lang="ar-TN"] { --font: "Readex Pro Variable", Tahoma, sans-serif; font-family: var(--font); }
+[lang="ar-TN"] h1, [lang="ar-TN"] h2, [lang="ar-TN"] h3, .auth[lang="ar-TN"] .auth-side strong { letter-spacing: 0; font-stretch: normal; line-height: 1.35; }
 
 /* ---------- buttons used as links ---------- */
 .btn { display: inline-block; padding: 14px 24px; border-radius: 10px; font-weight: 680; text-decoration: none; }
-.btn-coin { background: var(--brass); color: #2b1d02; }
-.btn-coin:hover { background: #f1b842; }
-.btn-outline { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.65); }
-.btn-outline:hover { background: rgba(255, 255, 255, 0.12); }
-.btn-glass { background: var(--glass); color: #fff; }
-.btn-glass:hover { background: var(--glass-deep); }
+.btn-ink { border: 0; background: var(--ink); color: #fff; cursor: pointer; }
 
 /* ---------- login and register ---------- */
 .auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 64px); }
-.auth-side { display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 48px; color: #fff; }
-.auth-side strong { align-self: flex-start; padding: 14px 18px; margin: 0 -18px; background: var(--glass); font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.05; font-weight: 760; font-stretch: 118%; letter-spacing: -0.02em; text-wrap: balance; }
+.auth-side { padding: 40px 48px; background: #e4e6e6 url("../public/media/hand.jpg") 62% center / cover; }
+.auth-side strong { display: block; max-width: 9em; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
 .auth-form { align-self: center; justify-self: center; width: 100%; max-width: 420px; padding: 40px 24px; }
 .auth-form form { display: flex; flex-direction: column; gap: 14px; }
-@media (max-width: 860px) { .auth { grid-template-columns: 1fr; } .auth-side { display: none; } }
-
-/* Plastic flakes: used where a photo is missing, and beside the login form */
-.flakes {
-  background-color: var(--glass);
-  background-image: url("./flakes.svg");
-  background-size: cover;
-}
-.flakes-collector { background-color: #1f4fa8; }
-.flakes-business { background-color: #8a6335; }
-.flakes-factory { background-color: #3f5750; }
+@media (max-width: 860px) { .auth { grid-template-columns: 1fr; align-content: start; } .auth-side { display: none; } }
 
 /* ---------- the flake behind the cursor ---------- */
 .cursor-flake { position: fixed; top: 0; left: 0; z-index: 3000; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s; }

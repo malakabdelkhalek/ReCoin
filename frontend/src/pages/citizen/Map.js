@@ -53,7 +53,7 @@ export default function Map() {
         ))}
         {businesses.filter((b) => b.lat !== null).map((b) => (
           <CircleMarker key={`b${b.id}`} center={[b.lat, b.lng]} radius={b.featured ? 12 : 8}
-            pathOptions={{ color: b.featured ? "#c9a227" : "var(--glass)", fillOpacity: 0.7 }}>
+            pathOptions={{ color: b.featured ? "#c9a227" : "var(--ok)", fillOpacity: 0.7 }}>
             <Popup>
               <strong>{b.name}</strong>{b.featured && " (featured)"}<br />
               {b.category} · {b.address}<br />

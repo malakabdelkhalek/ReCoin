@@ -1,20 +1,10 @@
-// Photos and video of the landing page. Put the files in frontend/public/media/ with these exact names.
-// If you use another picture, change its credit and link here too.
-// A missing file is replaced by a coloured panel, and its credit is not shown.
+// Photos of the public pages, in frontend/public/media/. If you change a picture, change its credit here too.
+// All from Pexels: free to use, but never make it look like a person in a photo supports or works for ReCoin.
 export const PHOTOS = {
-  citizen: { file: "citizen.jpg", alt: "Plastic bottles sorted for recycling", credit: "Jas Min on Unsplash",
-    url: "https://unsplash.com/photos/CIItgnBEOgw" },
-  collector: { file: "collector.jpg", alt: "A collector with recyclable waste", credit: "Xavier Messina on Pexels",
-    url: "https://www.pexels.com/photo/cleaner-holding-bag-with-plastic-bottles-12491634/" },
-  business: { file: "business.jpg", alt: "The counter of a local café", credit: "RDNE Stock project on Pexels",
-    url: "https://www.pexels.com/photo/cashier-taking-orders-from-customers-4921259/" },
-  factory: { file: "factory.jpg", alt: "Bales of compressed recyclable material", credit: "Jenya Shportiak on Unsplash",
-    url: "https://unsplash.com/s/photos/paper-recycling" },
+  hero: { file: "hero.jpg", credit: "Kaboompics", url: "https://www.pexels.com/photo/crop-man-crushing-plastic-bottle-4498091/" },
+  jendouba: { file: "jendouba.jpg", credit: "Mahmoud Yahyaoui", url: "https://www.pexels.com/photo/pollution-river-tunisia-28386679/" },
+  sidi: { file: "sidi-bou-said.jpg", credit: "Mahmoud Yahyaoui", url: "https://www.pexels.com/photo/cafe-patio-overlooking-sea-in-sidi-bou-said-20190776/" },
+  hand: { file: "hand.jpg", credit: "MART PRODUCTION", url: "https://www.pexels.com/photo/photo-of-a-person-s-hand-holding-a-bottle-of-water-8217498/" },
 };
-
-export const VIDEO = {
-  file: "sorting.mp4", credit: "Pressmaster on Pexels",
-  url: "https://www.pexels.com/video/workers-sorting-out-trash-in-a-conveyor-in-a-recycling-plant-3195440/",
-};
-
-export const mediaUrl = (file) => `${process.env.PUBLIC_URL}/media/${file}`;
+export const photo = (key) => `${process.env.PUBLIC_URL}/media/${PHOTOS[key].file}`;
+export const background = (key) => ({ backgroundImage: `url("${photo(key)}")` });
