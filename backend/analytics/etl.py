@@ -20,7 +20,7 @@ SELECT (c.created_at AT TIME ZONE 'Africa/Tunis')::date AS day, d.material_id, '
        i.verified_quantity AS quantity,
        ST_X(COALESCE(p.location, o.location)) AS lng, ST_Y(COALESCE(p.location, o.location)) AS lat,
        COALESCE(NULLIF(p.address, ''), u.address) AS address,
-       u.username LIKE 'sim\\_%%' AS simulated
+       u.username LIKE 'sim\\_%%' AS simulated, u.id AS person, c.collector_id AS collector
 FROM pickups_collectionitem i
 JOIN pickups_collection c ON c.id = i.collection_id
 JOIN waste_declaration d ON d.id = i.declaration_id
@@ -30,13 +30,13 @@ LEFT JOIN locations_dropoffpoint o ON o.id = c.dropoff_point_id
 UNION ALL
 SELECT (p.completed_at AT TIME ZONE 'Africa/Tunis')::date, i.material_id, 'business', i.quantity,
        ST_X(COALESCE(p.location, b.location)), ST_Y(COALESCE(p.location, b.location)), p.address,
-       u.username LIKE 'sim\\_%%'
+       u.username LIKE 'sim\\_%%', u.id, p.collector_id
 FROM business_businesspickupitem i
 JOIN business_businesspickup p ON p.id = i.pickup_id AND p.status = 'completed' AND p.completed_at IS NOT NULL
 JOIN users_user u ON u.id = p.business_id
 LEFT JOIN business_businessprofile b ON b.user_id = u.id
 """
-COLUMNS = ["day", "material_id", "source", "quantity", "lng", "lat", "address", "simulated"]
+COLUMNS = ["day", "material_id", "source", "quantity", "lng", "lat", "address", "simulated", "person", "collector"]
 
 
 def warehouse_engine():
@@ -47,7 +47,8 @@ def warehouse_engine():
     ), poolclass=NullPool)
 
 
-def extract():
+def extract(people=False):
+    """people: also who gave and who collected, for the rankings. The warehouse never receives it."""
     with connection.cursor() as cursor:
         cursor.execute(EXTRACT, [])
         lines = pd.DataFrame(cursor.fetchall(), columns=COLUMNS)
@@ -55,6 +56,9 @@ def extract():
                           FROM waste_material m JOIN analytics_materialimpact f ON f.material_id = m.id ORDER BY m.id""")
         materials = pd.DataFrame(cursor.fetchall(),
                                  columns=["material_id", "name", "unit", "kg_per_unit", "co2_per_kg", "source"])
+    if not people:
+        lines = lines.drop(columns=["person", "collector"])
+    lines["day"] = pd.to_datetime(lines["day"])
     for column in ("quantity", "lng", "lat"):
         lines[column] = pd.to_numeric(lines[column])
     for column in ("kg_per_unit", "co2_per_kg"):
@@ -68,7 +72,7 @@ def transform(lines, materials):
     keys = dict(zip(areas["name"], areas["area_id"]))
     facts = lines.copy()
     facts["area_id"] = [keys[area_of(*row)] for row in zip(facts["lng"], facts["lat"], facts["address"])]
-    facts = facts.merge(materials[["material_id", "kg_per_unit", "co2_per_kg"]], on="material_id")
+    facts = facts.merge(materials[["material_id", "kg_per_unit", "co2_per_kg"]], on="material_id", how="left")
     facts["kg"] = facts["quantity"] * facts["kg_per_unit"]      # empty when the weight is unknown
     facts["co2_kg"] = facts["kg"] * facts["co2_per_kg"]         # empty when there is no factor
     facts["day"] = pd.to_datetime(facts["day"])

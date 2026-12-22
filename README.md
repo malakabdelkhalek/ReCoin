@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL%20%2B%20PostGIS-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat-square&logo=leaflet&logoColor=white)
 ![Status](https://img.shields.io/badge/status-Sprint%203%20done-brightgreen?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-91%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-100%20passing-brightgreen?style=flat-square)
 
 ---
 
@@ -110,13 +110,20 @@ python manage.py run_etl         # warehouse, forecasts, alerts; run it every ni
 - CO₂ factors and their sources are in `analytics/factors.py`, and can be changed in `/admin/`. The weights of one bottle or can are our assumptions.
 - OSRM's public demonstration server receives the coordinates of the pickups, nothing else. Set `OSRM_URL=` in `.env` to send nothing, or use your own server.
 
+## Rankings, Green Awards and reports (Sprint 5)
+
+- **Rankings**: every category of the specification, by weight verified by a collector, for the month or the year. Citizens and collectors are anonymous unless they tick the box in their profile.
+- **Green Awards**: the admin previews the winners of a year and publishes them. Winners get a printable certificate; businesses and factories are featured on the map for a year. A publication can be taken back.
+- **Impact report**: printable (or PDF) and Excel (CSV) report by year and area. Groups of fewer than 5 people or businesses are merged or hidden.
+
 ## Roadmap
 
 - [x] Sprint 1: accounts, declarations, drop-off map
 - [x] Sprint 2: pickups, QR validation, Coins, offers and coupons, notifications
 - [x] Sprint 3: businesses and factories (lots, scheduled and bulky pickups, Eco Points, green label, visibility, factory orders)
 - [x] Sprint 4: data and AI (US17 to US20)
-- [ ] Sprint 5: finalisation and deployment
+- [x] Sprint 5: rankings, Green Awards and impact reports (US21)
+- [ ] Deployment
 - [ ] Real-time notifications with Django Channels
 
 ## Team

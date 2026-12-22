@@ -27,6 +27,10 @@ import FactoryLots from "./pages/factory/FactoryLots";
 import FactoryOrders from "./pages/factory/FactoryOrders";
 import Notifications from "./pages/Notifications";
 import PendingAccounts from "./pages/admin/PendingAccounts";
+import Certificate from "./pages/Certificate";
+import Rankings from "./pages/Rankings";
+import GreenAwards from "./pages/admin/GreenAwards";
+import Report from "./pages/admin/Report";
 import Alerts from "./pages/admin/Alerts";
 import CollectorRoute from "./pages/collector/CollectorRoute";
 import "leaflet/dist/leaflet.css";
@@ -35,6 +39,7 @@ import "leaflet/dist/leaflet.css";
 const Impact = lazy(() => import("./pages/admin/Impact"));
 const Forecasts = lazy(() => import("./pages/factory/Forecasts"));
 
+const EVERYONE = ["citizen", "collector", "business", "factory", "admin"]; // once approved
 const guard = (element, role) => <PrivateRoute role={role}><Suspense fallback={null}>{element}</Suspense></PrivateRoute>;
 
 // Logo or "/": visitors see the landing page, users their own first page
@@ -59,6 +64,8 @@ export default function App() {
           {/* Any logged-in user */}
           <Route path="/profile" element={guard(<Profile />)} />
           <Route path="/map" element={guard(<Map />)} />
+          <Route path="/rankings" element={guard(<Rankings />, EVERYONE)} />
+          <Route path="/certificate/:code" element={guard(<Certificate />, EVERYONE)} />
           <Route path="/notifications" element={guard(<Notifications />)} />
 
           {/* Citizen */}
@@ -88,6 +95,8 @@ export default function App() {
 
           {/* Admin */}
           <Route path="/admin/impact" element={guard(<Impact />, "admin")} />
+          <Route path="/admin/awards" element={guard(<GreenAwards />, "admin")} />
+          <Route path="/admin/report" element={guard(<Report />, "admin")} />
           <Route path="/admin/alerts" element={guard(<Alerts />, "admin")} />
           <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />
 

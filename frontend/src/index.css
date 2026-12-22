@@ -64,7 +64,7 @@ tbody tr:hover { background: var(--foil); }
 .nav-bell span { position: absolute; top: 1px; inset-inline-start: 21px; min-width: 17px; padding: 0 4px; line-height: 17px; border-radius: 10px; background: var(--brass); color: var(--ink); font-size: 0.75rem; font-weight: 700; text-align: center; }
 .nav-toggle { display: none; background: none; border: 0; padding: 10px; cursor: pointer; line-height: 0; }
 
-@media (max-width: 1080px) {
+@media (max-width: 1340px) {
   .nav { flex-wrap: wrap; padding: 6px 16px; }
   .nav-toggle { display: block; }
   .nav { gap: 4px; }
@@ -83,7 +83,7 @@ tbody tr:hover { background: var(--foil); }
 /* On the landing page the menu lies over the first photo */
 .nav-over { position: absolute; inset-inline: 0; top: 0; background: none; border: 0; color: #fff; }
 .nav-over .nav-links a:hover { background: rgba(255, 255, 255, 0.16); }
-@media (max-width: 1080px) { .nav-over:has(.nav-links[data-open="true"]) { background: #fff; color: var(--ink); } }
+@media (max-width: 1340px) { .nav-over:has(.nav-links[data-open="true"]) { background: #fff; color: var(--ink); } }
 
 /* Tunisian */
 [lang="ar-TN"] { --font: "Readex Pro Variable", Tahoma, sans-serif; font-family: var(--font); }

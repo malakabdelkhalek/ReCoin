@@ -18,7 +18,7 @@ from django.utils import timezone
 
 from analytics.areas import AREAS
 from analytics.etl import SIMULATED
-from business.models import BusinessPickup, BusinessPickupItem, EcoPointTransaction
+from business.models import BusinessPickup, BusinessPickupItem, BusinessProfile, EcoPointTransaction
 from pickups.models import Collection, CollectionItem, PickupRequest
 from rewards.models import CoinTransaction
 from users.models import User
@@ -92,6 +92,11 @@ class Command(BaseCommand):
         collector = User.objects.get(username=f"{SIMULATED}collector")
         citizens = list(people.filter(role="citizen").order_by("id"))
         businesses = list(people.filter(role="business").order_by("id"))
+        types = ["cafe", "restaurant", "hotel", "gym", "shop"]
+        BusinessProfile.objects.bulk_create([
+            BusinessProfile(user=u, category=types[i % 5], display_name=f"Simulated {types[i % 5]} {i // 5 + 1}")
+            for i, u in enumerate(businesses)])
+        people.filter(role="citizen", pk__in=[u.pk for u in citizens[::2]]).update(show_in_rankings=True)
         home = {u.pk: str(rng.choice(names, p=share)) for u in citizens + businesses}
         place = {pk: Point(centres[a][0] + rng.normal(0, 0.006), centres[a][1] + rng.normal(0, 0.005), srid=4326)
                  for pk, a in home.items()}

@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     "lots",
     # Sprint 4
     "analytics",
+    # Sprint 5
+    "awards",
 ]
 
 MIDDLEWARE = [

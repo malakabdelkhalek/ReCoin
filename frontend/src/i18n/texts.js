@@ -5,7 +5,7 @@ const en = {
     "/declare": "Declare Waste", "/pickups": "Pickups", "/wallet": "My Coins", "/offers": "Offers", "/map": "Map",
     "/collector/pickups": "Pickup Requests", "/collector/validate": "Scan & Validate", "/collector/business-pickups": "Business Pickups", "/collector/lots": "Lots",
     "/business/offers": "My Offers", "/business/coupons": "Coupons", "/business/pickups": "Pickups", "/business/eco-points": "Eco Points",
-    "/factory/lots": "Lots", "/factory/orders": "Orders", "/collector/route": "My Route", "/factory/forecasts": "Forecasts", "/admin/impact": "Impact", "/admin/alerts": "To Check", "/admin/pending": "Pending Accounts",
+    "/factory/lots": "Lots", "/factory/orders": "Orders", "/collector/route": "My Route", "/factory/forecasts": "Forecasts", "/admin/impact": "Impact", "/admin/alerts": "To Check", "/rankings": "Rankings", "/admin/awards": "Green Awards", "/admin/report": "Report", "/admin/pending": "Pending Accounts",
   },
   intro: {
     label: "Introduction", skip: "Skip", again: "Watch the intro",
@@ -67,7 +67,7 @@ const fr = {
     "/declare": "Déclarer", "/pickups": "Collectes", "/wallet": "Mes Coins", "/offers": "Offres", "/map": "Carte",
     "/collector/pickups": "Demandes", "/collector/validate": "Scanner et valider", "/collector/business-pickups": "Entreprises", "/collector/lots": "Lots",
     "/business/offers": "Mes offres", "/business/coupons": "Coupons", "/business/pickups": "Collectes", "/business/eco-points": "Eco Points",
-    "/factory/lots": "Lots", "/factory/orders": "Commandes", "/collector/route": "Ma tournée", "/factory/forecasts": "Prévisions", "/admin/impact": "Impact", "/admin/alerts": "À vérifier", "/admin/pending": "Comptes en attente",
+    "/factory/lots": "Lots", "/factory/orders": "Commandes", "/collector/route": "Ma tournée", "/factory/forecasts": "Prévisions", "/admin/impact": "Impact", "/admin/alerts": "À vérifier", "/rankings": "Classement", "/admin/awards": "Green Awards", "/admin/report": "Rapport", "/admin/pending": "Comptes en attente",
   },
   intro: {
     label: "Introduction", skip: "Passer", again: "Revoir l'intro",
@@ -129,7 +129,7 @@ const tn = {
     "/declare": "صرّح بالزبلة", "/pickups": "اللمّان", "/wallet": "الكوينز متاعي", "/offers": "العروض", "/map": "الخريطة",
     "/collector/pickups": "الطلبات", "/collector/validate": "سكاني وأكّد", "/collector/business-pickups": "المحلات", "/collector/lots": "اللوات",
     "/business/offers": "عروضي", "/business/coupons": "الكوبونات", "/business/pickups": "اللمّان", "/business/eco-points": "إيكو بوينتس",
-    "/factory/lots": "اللوات", "/factory/orders": "الكوموندات", "/collector/route": "طريقي", "/factory/forecasts": "التوقّعات", "/admin/impact": "النتايج", "/admin/alerts": "للتثبّت", "/admin/pending": "كونتوات تستنّى",
+    "/factory/lots": "اللوات", "/factory/orders": "الكوموندات", "/collector/route": "طريقي", "/factory/forecasts": "التوقّعات", "/admin/impact": "النتايج", "/admin/alerts": "للتثبّت", "/rankings": "الترتيب", "/admin/awards": "Green Awards", "/admin/report": "التقرير", "/admin/pending": "كونتوات تستنّى",
   },
   intro: {
     label: "مقدّمة", skip: "تعدّى", again: "عاود تفرّج في المقدّمة",

@@ -14,6 +14,9 @@ class User(AbstractUser):
     phone = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
 
+    # Citizens and collectors are anonymous in the rankings unless they choose otherwise
+    show_in_rankings = models.BooleanField(default=False)
+
     # Business/Collector/Factory accounts need admin approval before they can use the platform.
     # Citizens are approved by default since they don't need verification.
     is_approved = models.BooleanField(default=False)

@@ -8,12 +8,12 @@ import ui from "../../styles/ui";
 export default function Profile() {
   const tr = useTr();
   const { user, updateUser } = useAuth();
-  const [form, setForm] = useState({ phone: user.phone, address: user.address });
+  const [form, setForm] = useState({ phone: user.phone, address: user.address, show_in_rankings: Boolean(user.show_in_rankings) });
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({ ...form, [e.target.name]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   };
 
   const handleSubmit = async (e) => {
@@ -43,6 +43,9 @@ export default function Profile() {
           onChange={handleChange} style={ui.input} />
         <input name="address" placeholder={tr("Address")} value={form.address}
           onChange={handleChange} style={ui.input} />
+        {["citizen", "collector"].includes(user.role) && (
+          <label><input type="checkbox" name="show_in_rankings" checked={form.show_in_rankings} onChange={handleChange} /> {tr("Show my username in the rankings and the Green Awards")}</label>
+        )}
         {saved && <p style={ui.success}>{tr("Profile updated.")}</p>}
         {error && <p style={ui.error}>{error}</p>}
         <button type="submit" style={ui.button}>{tr("Save changes")}</button>

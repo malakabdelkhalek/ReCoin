@@ -224,6 +224,8 @@ def buy_visibility(business, kind, message=""):
         # Buying the same option again adds time after the one already running
         running = VisibilityPurchase.objects.filter(
             business=business, kind=kind, ends_at__gt=now).order_by("-ends_at").first()
+        if running and hasattr(running, "award"):  # nothing to pay during the year won at the Green Awards
+            raise ValidationError({"detail": f"Your Green Award already puts you in front until {timezone.localdate(running.ends_at):%d/%m/%Y}."})
         if running:
             starts_at = running.ends_at
     purchase = VisibilityPurchase.objects.create(

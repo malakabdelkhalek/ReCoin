@@ -15,6 +15,7 @@ const LINKS = {
     "/wallet",
     "/offers",
     "/map",
+    "/rankings",
   ],
   collector: [
     "/collector/pickups",
@@ -23,6 +24,7 @@ const LINKS = {
     "/collector/business-pickups",
     "/collector/lots",
     "/map",
+    "/rankings",
   ],
   business: [
     "/business/offers",
@@ -30,14 +32,16 @@ const LINKS = {
     "/business/pickups",
     "/business/eco-points",
     "/map",
+    "/rankings",
   ],
   factory: [
     "/factory/lots",
     "/factory/orders",
     "/factory/forecasts",
     "/business/eco-points",
+    "/rankings",
   ],
-  admin: ["/admin/impact", "/admin/pending", "/admin/alerts"],
+  admin: ["/admin/impact", "/admin/report", "/admin/awards", "/rankings", "/admin/pending", "/admin/alerts"],
 };
 
 export default function Navbar() {

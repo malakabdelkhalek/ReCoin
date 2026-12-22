@@ -38,7 +38,7 @@ class UserProfileSerializer(UniqueEmailMixin, serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "email", "role", "phone", "address", "is_approved"]
+        fields = ["id", "username", "email", "role", "phone", "address", "is_approved", "show_in_rankings"]
         # These fields must not be changed through the profile endpoint
         read_only_fields = ["id", "role", "is_approved"]
 
