@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
+import { showDate } from "../../utils/dates";
 import api from "../../api/axios";
 import { apiError } from "../../utils/errors";
 import ui from "../../styles/ui";
 
 export default function PendingAccounts() {
+  const tr = useTr();
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,23 +24,23 @@ export default function PendingAccounts() {
       await api.post(`/users/admin/approve/${userId}/`);
       setAccounts((list) => list.filter((a) => a.id !== userId)); // remove from the list after approval
     } catch (err) {
-      setError(apiError(err, "Could not approve this account."));
+      setError(apiError(err, tr("Could not approve this account.")));
     }
   };
 
-  if (loading) return <p style={ui.container}>Loading…</p>;
+  if (loading) return <p style={ui.container}>{tr("Loading…")}</p>;
 
   return (
     <div style={ui.container}>
-      <h2>Pending Account Approvals</h2>
-      {error && <p style={{ color: "var(--danger)" }}>{error}</p>}
+      <h2>{tr("Pending Account Approvals")}</h2>
+      {error && <p style={{ color: "var(--danger)" }}>{tr(error)}</p>}
       {accounts.length === 0 ? (
-        <p>No accounts waiting for approval.</p>
+        <p>{tr("No accounts waiting for approval.")}</p>
       ) : (
         <table style={ui.table}>
           <thead>
             <tr>
-              <th style={ui.th}>Username</th><th style={ui.th}>Email</th><th style={ui.th}>Role</th><th style={ui.th}>Joined</th><th style={ui.th}>Action</th>
+              <th style={ui.th}>{tr("Username")}</th><th style={ui.th}>{tr("Email")}</th><th style={ui.th}>{tr("Role")}</th><th style={ui.th}>{tr("Joined")}</th><th style={ui.th}>{tr("Action")}</th>
             </tr>
           </thead>
           <tbody>
@@ -45,11 +48,11 @@ export default function PendingAccounts() {
               <tr key={a.id}>
                 <td style={ui.td}>{a.username}</td>
                 <td style={ui.td}>{a.email}</td>
-                <td style={ui.td}>{a.role}</td>
-                <td style={ui.td}>{new Date(a.date_joined).toLocaleDateString()}</td>
+                <td style={ui.td}>{tr(a.role)}</td>
+                <td style={ui.td}>{showDate(a.date_joined)}</td>
                 <td style={ui.td}>
                   <button onClick={() => approve(a.id)} style={ui.smallButton}>
-                    Approve
+                    {tr("Approve")}
                   </button>
                 </td>
               </tr>

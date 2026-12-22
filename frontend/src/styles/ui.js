@@ -1,4 +1,5 @@
 import { Leaf } from "lucide-react";
+import { useTr } from "../i18n/LanguageContext";
 
 // Shared styles of every page inside the app. The colours are defined in index.css.
 export const GREEN = "var(--ok)";
@@ -13,7 +14,7 @@ const ui = {
   ghostButton: { padding: "9px 15px", background: "var(--sheet)", color: "var(--danger)", border: "1px solid currentColor", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
   card: { border: "1px solid var(--line)", borderRadius: 14, padding: 18, marginBottom: 12, background: "var(--sheet)" },
   table: { width: "100%", borderCollapse: "collapse", background: "var(--sheet)", border: "1px solid var(--line)" },
-  th: { textAlign: "left", borderBottom: "1px solid var(--line)", padding: "12px 14px", color: "var(--ink-soft)", fontWeight: 600 },
+  th: { textAlign: "start", borderBottom: "1px solid var(--line)", padding: "12px 14px", color: "var(--ink-soft)", fontWeight: 600 },
   td: { borderBottom: "1px solid var(--line)", padding: "12px 14px", verticalAlign: "top" },
   error: { color: "var(--danger)", fontWeight: 600 },
   success: { color: GREEN, fontWeight: 600 },
@@ -31,12 +32,13 @@ export const STATUS_COLORS = {
 const LABEL_COLORS = { bronze: "#96502c", silver: "#5c6f78", gold: "#8a6400" };
 
 export function GreenLabel({ level }) {
-  if (!level) return <span style={{ color: "var(--ink-soft)", fontSize: "0.9rem" }}>No label yet</span>;
+  const tr = useTr();
+  if (!level) return <span style={{ color: "var(--ink-soft)", fontSize: "0.9rem" }}>{tr("No label yet")}</span>;
   return (
     <span style={{
       background: LABEL_COLORS[level], color: "white", borderRadius: 6, padding: "3px 9px",
       fontSize: "0.8rem", fontWeight: "bold", textTransform: "capitalize",
-    }}><Leaf size={14} style={{ verticalAlign: "-2px" }} /> {level}</span>
+    }}><Leaf size={14} style={{ verticalAlign: "-2px" }} /> {tr(level)}</span>
   );
 }
 
@@ -54,11 +56,12 @@ export function currentPosition() {
 }
 
 export function Badge({ status, label }) {
+  const tr = useTr();
   return (
     <span style={{
       background: STATUS_COLORS[status] || "#5f6d68", color: "white", borderRadius: 6,
       padding: "3px 9px", fontSize: "0.8rem", textTransform: "capitalize",
-    }}>{label || status}</span>
+    }}>{label || tr(status)}</span>
   );
 }
 

@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
-import { localDate } from "../../utils/dates";
+import { localDate, showDate } from "../../utils/dates";
 import { MapPin } from "lucide-react";
 
 const tomorrow = () => localDate(1);
 
 export default function Pickups() {
+  const tr = useTr();
   const [declarations, setDeclarations] = useState([]);
   const [requests, setRequests] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -35,7 +37,7 @@ export default function Pickups() {
   const useMyLocation = () => {
     navigator.geolocation?.getCurrentPosition(
       (p) => setCoords({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
-      () => setError("Location not available — the address is enough.")
+      () => setError(tr("Location not available — the address is enough."))
     );
   };
 
@@ -47,10 +49,10 @@ export default function Pickups() {
       await api.post("/pickups/requests/", { ...form, ...coords, declarations: selected });
       setSelected([]);
       setForm({ ...form, note: "" });
-      setMessage("Pickup requested! You'll be notified when a collector accepts it.");
+      setMessage(tr("Pickup requested! You'll be notified when a collector accepts it."));
       load();
     } catch (err) {
-      setError(apiError(err, "Could not create the request."));
+      setError(apiError(err, tr("Could not create the request.")));
     }
   };
 
@@ -65,56 +67,56 @@ export default function Pickups() {
 
   return (
     <div style={ui.container}>
-      <h2>Request a home pickup</h2>
+      <h2>{tr("Request a home pickup")}</h2>
       {available.length === 0 ? (
         <p style={ui.muted}>
-          You have no pending declarations to collect. Declare your waste first, or bring it to a drop-off point.
+          {tr("You have no pending declarations to collect. Declare your waste first, or bring it to a drop-off point.")}
         </p>
       ) : (
         <form onSubmit={submit} style={ui.form}>
           <div>
-            <strong>What should be collected?</strong>
+            <strong>{tr("What should be collected?")}</strong>
             {available.map((d) => (
               <label key={d.id} style={styles.check}>
                 <input type="checkbox" checked={selected.includes(d.id)} onChange={() => toggle(d.id)} />
-                {d.material_name} × {d.quantity} <span style={ui.muted}>({new Date(d.created_at).toLocaleDateString()})</span>
+                {tr.material(d.material_name)} × {Number(d.quantity)} <span style={ui.muted}>({showDate(d.created_at)})</span>
               </label>
             ))}
           </div>
-          <input style={ui.input} placeholder="Address" required value={form.address}
+          <input style={ui.input} placeholder={tr("Address")} required value={form.address}
             onChange={(e) => setForm({ ...form, address: e.target.value })} />
           <div style={ui.row}>
             <input style={ui.input} type="date" required min={tomorrow()} value={form.preferred_date}
               onChange={(e) => setForm({ ...form, preferred_date: e.target.value })} />
             <select style={ui.input} value={form.time_slot}
               onChange={(e) => setForm({ ...form, time_slot: e.target.value })}>
-              <option>Morning</option><option>Afternoon</option><option>Evening</option>
+              <option value="Morning">{tr("Morning")}</option><option value="Afternoon">{tr("Afternoon")}</option><option value="Evening">{tr("Evening")}</option>
             </select>
             <button type="button" onClick={useMyLocation} style={ui.smallButton}>
-              <MapPin size={18} style={{ verticalAlign: "-3px" }} /> {coords ? "Location added" : "Use my location"}
+              <MapPin size={18} style={{ verticalAlign: "-3px" }} /> {coords ? tr("Location added") : tr("Use my location")}
             </button>
           </div>
-          <input style={ui.input} placeholder="Note for the collector (optional)" value={form.note}
+          <input style={ui.input} placeholder={tr("Note for the collector (optional)")} value={form.note}
             onChange={(e) => setForm({ ...form, note: e.target.value })} />
           {error && <p style={ui.error}>{error}</p>}
-          <button type="submit" style={ui.button} disabled={selected.length === 0}>Request pickup</button>
+          <button type="submit" style={ui.button} disabled={selected.length === 0}>{tr("Request pickup")}</button>
         </form>
       )}
       {message && <p style={ui.success}>{message}</p>}
       {error && available.length === 0 && <p style={ui.error}>{error}</p>}
 
-      <h3>My pickup requests</h3>
-      {requests.length === 0 ? <p>No requests yet.</p> : requests.map((r) => (
+      <h3>{tr("My pickup requests")}</h3>
+      {requests.length === 0 ? <p>{tr("No requests yet.")}</p> : requests.map((r) => (
         <div key={r.id} style={ui.card}>
           <div style={styles.head}>
-            <strong>#{r.id} — {new Date(r.preferred_date).toLocaleDateString()} ({r.time_slot})</strong>
+            <strong>#{r.id} — {showDate(r.preferred_date)} ({tr(r.time_slot)})</strong>
             <Badge status={r.status} />
           </div>
-          <div>{r.declaration_details.map((d) => `${d.material_name} × ${d.quantity}`).join(", ")}</div>
+          <div>{r.declaration_details.map((d) => `${tr.material(d.material_name)} × ${Number(d.quantity)}`).join(", ")}</div>
           <div style={ui.muted}>{r.address}</div>
-          {r.collector_name && <div>Collector: <strong>{r.collector_name}</strong></div>}
+          {r.collector_name && <div>{tr("Collector")}: <strong>{r.collector_name}</strong></div>}
           {["pending", "accepted"].includes(r.status) && (
-            <button onClick={() => cancel(r.id)} style={{ ...ui.ghostButton, marginTop: 8 }}>Cancel</button>
+            <button onClick={() => cancel(r.id)} style={{ ...ui.ghostButton, marginTop: 8 }}>{tr("Cancel")}</button>
           )}
         </div>
       ))}

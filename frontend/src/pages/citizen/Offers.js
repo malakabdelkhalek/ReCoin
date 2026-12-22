@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
+import { showDate } from "../../utils/dates";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
@@ -7,6 +9,7 @@ import { Megaphone } from "lucide-react";
 import CoinIcon from "../../components/CoinIcon";
 
 export default function Offers() {
+  const tr = useTr();
   const [offers, setOffers] = useState([]);
   const [coupons, setCoupons] = useState([]);
   const [balance, setBalance] = useState(0);
@@ -23,51 +26,51 @@ export default function Offers() {
   useEffect(load, []);
 
   const redeem = async (offer) => {
-    if (!window.confirm(`Spend ${offer.coin_cost} Coins on “${offer.title}”?`)) return;
+    if (!window.confirm(tr("Spend {n} Coins on “{offer}”?", { n: offer.coin_cost, offer: offer.title }))) return;
     setError(null);
     setMessage(null);
     try {
       const { data } = await api.post(`/rewards/offers/${offer.id}/redeem/`);
-      setMessage(`Done! Your coupon is ${data.code}. Show its QR code (below) at ${data.business_name}.`);
+      setMessage(tr("Done! Your coupon is {code}. Show its QR code (below) at {place}.", { code: data.code, place: data.business_name }));
       load();
     } catch (err) {
-      setError(apiError(err, "Could not redeem this offer."));
+      setError(apiError(err, tr("Could not redeem this offer.")));
     }
   };
 
   return (
     <div style={ui.container}>
-      <h2>Offers</h2>
+      <h2>{tr("Offers")}</h2>
       {banners.map((b) => (
         <div key={b.id} style={styles.promo}><Megaphone size={18} style={{ verticalAlign: "-3px" }} /> <strong>{b.business}</strong>: {b.message}</div>
       ))}
-      <p>You have <strong>{balance.toFixed(0)} Coins</strong>.</p>
+      <p>{tr("You have {n} Coins.", { n: balance.toFixed(0) })}</p>
       {message && <p style={{ ...ui.success, ...styles.banner }}>{message}</p>}
       {error && <p style={ui.error}>{error}</p>}
 
-      {offers.length === 0 ? <p>No offers available right now.</p> : (
+      {offers.length === 0 ? <p>{tr("No offers available right now.")}</p> : (
         <div style={styles.grid}>
           {offers.map((o) => (
             <div key={o.id} style={ui.card}>
               <div style={ui.muted}>{o.business_name}</div>
-              <h3 style={{ margin: "4px 0" }}>{o.title}</h3>
-              <p>{o.description}</p>
-              {o.valid_until && <div style={ui.muted}>Until {new Date(o.valid_until).toLocaleDateString()}</div>}
-              {o.stock !== null && <div style={ui.muted}>{o.stock} left</div>}
+              <h3 dir="auto" style={{ margin: "4px 0" }}>{o.title}</h3>
+              <p dir="auto">{o.description}</p>
+              {o.valid_until && <div style={ui.muted}>{tr("Until {date}", { date: showDate(o.valid_until) })}</div>}
+              {o.stock !== null && <div style={ui.muted}>{tr("{n} left", { n: o.stock })}</div>}
               <button style={{ ...ui.button, marginTop: 8, width: "100%", opacity: balance < o.coin_cost ? 0.5 : 1 }}
                 disabled={balance < o.coin_cost} onClick={() => redeem(o)}>
-                {o.coin_cost} <CoinIcon /> Redeem
+                {o.coin_cost} <CoinIcon /> {tr("Redeem")}
               </button>
             </div>
           ))}
         </div>
       )}
 
-      <h3>My coupons</h3>
-      {coupons.length === 0 ? <p>No coupons yet.</p> : (
+      <h3>{tr("My coupons")}</h3>
+      {coupons.length === 0 ? <p>{tr("No coupons yet.")}</p> : (
         <table style={ui.table}>
           <thead>
-            <tr><th style={ui.th}>QR</th><th style={ui.th}>Code</th><th style={ui.th}>Offer</th><th style={ui.th}>Where</th><th style={ui.th}>Status</th></tr>
+            <tr><th style={ui.th}>QR</th><th style={ui.th}>{tr("Code")}</th><th style={ui.th}>{tr("Offer")}</th><th style={ui.th}>{tr("Where")}</th><th style={ui.th}>{tr("Status")}</th></tr>
           </thead>
           <tbody>
             {coupons.map((c) => (

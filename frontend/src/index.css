@@ -123,3 +123,10 @@ tbody tr:hover { background: var(--foil); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* The map keeps its left-to-right layout in Tunisian; its popups and texts follow their own letters */
+.leaflet-container { direction: ltr; }
+.leaflet-popup-content { unicode-bidi: plaintext; }
+
+/* Names and codes in Latin letters stay in one piece inside a Tunisian sentence */
+[dir="rtl"] strong, [dir="rtl"] code { unicode-bidi: isolate; }

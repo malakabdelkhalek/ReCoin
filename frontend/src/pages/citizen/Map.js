@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from "react-leaflet";
 import L from "leaflet";
 import api from "../../api/axios";
@@ -21,6 +22,7 @@ L.Icon.Default.mergeOptions({
 const TUNIS_CENTER = [36.8065, 10.1815];
 
 export default function Map() {
+  const tr = useTr();
   const [points, setPoints] = useState([]);
   const [businesses, setBusinesses] = useState([]);
   const [error, setError] = useState(null);
@@ -35,8 +37,8 @@ export default function Map() {
 
   return (
     <div style={ui.container}>
-      <h2>Drop-off Points</h2>
-      {error && <p style={ui.error}>{error}</p>}
+      <h2>{tr("Drop-off Points")}</h2>
+      {error && <p style={ui.error}>{tr(error)}</p>}
       <MapContainer center={TUNIS_CENTER} zoom={12} style={{ height: 500, width: "100%", borderRadius: 14 }}>
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -47,7 +49,7 @@ export default function Map() {
             <Popup>
               <strong>{point.name}</strong><br />
               {point.address}<br />
-              <em>{point.accepted_materials}</em>
+              <em>{point.accepted_materials.split(",").map((x) => tr.material(x.trim())).join(", ")}</em>
             </Popup>
           </Marker>
         ))}
@@ -55,8 +57,8 @@ export default function Map() {
           <CircleMarker key={`b${b.id}`} center={[b.lat, b.lng]} radius={b.featured ? 12 : 8}
             pathOptions={{ color: b.featured ? "#c9a227" : "var(--ok)", fillOpacity: 0.7 }}>
             <Popup>
-              <strong>{b.name}</strong>{b.featured && " (featured)"}<br />
-              {b.category} · {b.address}<br />
+              <strong>{b.name}</strong>{b.featured && ` (${tr("featured")})`}<br />
+              {tr(b.category)} · {b.address}<br />
               <GreenLabel level={b.label} />
             </Popup>
           </CircleMarker>
@@ -64,12 +66,12 @@ export default function Map() {
       </MapContainer>
       {businesses.length > 0 && (
         <>
-          <h3>Partner businesses</h3>
-          <p style={{ color: "var(--ink-soft)" }}>Green circles are businesses; gold ones are featured this week.</p>
+          <h3>{tr("Partner businesses")}</h3>
+          <p style={{ color: "var(--ink-soft)" }}>{tr("Green circles are businesses; gold ones are featured this week.")}</p>
           <ul>
             {businesses.map((b) => (
               <li key={b.id} style={{ marginBottom: 6 }}>
-                {b.featured && <Star size={16} style={{ verticalAlign: "-3px" }} />}{" "}<strong>{b.name}</strong> ({b.category}) <GreenLabel level={b.label} />
+                {b.featured && <Star size={16} style={{ verticalAlign: "-3px" }} />}{" "}<strong>{b.name}</strong> ({tr(b.category)}) <GreenLabel level={b.label} />
               </li>
             ))}
           </ul>

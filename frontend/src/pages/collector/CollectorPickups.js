@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
+import { showDate } from "../../utils/dates";
 import { Link } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
@@ -15,6 +17,7 @@ L.Icon.Default.mergeOptions({ iconRetinaUrl: markerIcon2x, iconUrl: markerIcon, 
 const TUNIS_CENTER = [36.8065, 10.1815];
 
 export default function CollectorPickups() {
+  const tr = useTr();
   const [requests, setRequests] = useState([]);
   const [error, setError] = useState(null);
 
@@ -45,9 +48,9 @@ export default function CollectorPickups() {
         <strong>#{r.id} — {r.citizen_name}</strong>
         <Badge status={r.status} />
       </div>
-      <div>{new Date(r.preferred_date).toLocaleDateString()} · {r.time_slot}</div>
-      <div>{r.address}{r.citizen_phone && `, phone ${r.citizen_phone}`}</div>
-      <div style={ui.muted}>{r.declaration_details.map((d) => `${d.material_name} × ${d.quantity}`).join(", ")}</div>
+      <div>{showDate(r.preferred_date)} · {tr(r.time_slot)}</div>
+      <div>{r.address}{r.citizen_phone && tr(", phone {phone}", { phone: r.citizen_phone })}</div>
+      <div style={ui.muted}>{r.declaration_details.map((d) => `${tr.material(d.material_name)} × ${Number(d.quantity)}`).join(", ")}</div>
       {r.note && <div style={ui.muted}>“{r.note}”</div>}
       <div style={{ ...ui.row, marginTop: 8 }}>{children}</div>
     </div>
@@ -55,8 +58,8 @@ export default function CollectorPickups() {
 
   return (
     <div style={ui.container}>
-      <h2>Pickup requests</h2>
-      {error && <p style={ui.error}>{error}</p>}
+      <h2>{tr("Pickup requests")}</h2>
+      {error && <p style={ui.error}>{tr(error)}</p>}
 
       {onMap.length > 0 && (
         <MapContainer center={TUNIS_CENTER} zoom={12} style={styles.map}>
@@ -64,32 +67,32 @@ export default function CollectorPickups() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
           {onMap.map((r) => (
             <Marker key={r.id} position={[r.lat, r.lng]}>
-              <Popup><strong>#{r.id} {r.citizen_name}</strong><br />{r.address}<br />{r.status}</Popup>
+              <Popup><strong>#{r.id} {r.citizen_name}</strong><br />{r.address}<br />{tr(r.status)}</Popup>
             </Marker>
           ))}
         </MapContainer>
       )}
 
-      <h3>My accepted pickups ({mine.length})</h3>
-      {mine.length === 0 ? <p style={ui.muted}>None yet — accept a request below.</p> : mine.map((r) => (
+      <h3>{tr("My accepted pickups")} ({mine.length})</h3>
+      {mine.length === 0 ? <p style={ui.muted}>{tr("None yet — accept a request below.")}</p> : mine.map((r) => (
         <Card key={r.id} r={r}>
           <Link to={`/collector/validate?pickup=${r.id}`} style={{ ...ui.smallButton, textDecoration: "none" }}>
-            Scan QR & validate
+            {tr("Scan QR & validate")}
           </Link>
-          <button style={ui.ghostButton} onClick={() => act(r.id, "cancel")}>Release</button>
+          <button style={ui.ghostButton} onClick={() => act(r.id, "cancel")}>{tr("Release")}</button>
         </Card>
       ))}
 
-      <h3>Open requests ({open.length})</h3>
-      {open.length === 0 ? <p style={ui.muted}>No open requests.</p> : open.map((r) => (
+      <h3>{tr("Open requests")} ({open.length})</h3>
+      {open.length === 0 ? <p style={ui.muted}>{tr("No open requests.")}</p> : open.map((r) => (
         <Card key={r.id} r={r}>
-          <button style={ui.smallButton} onClick={() => act(r.id, "accept")}>Accept</button>
+          <button style={ui.smallButton} onClick={() => act(r.id, "accept")}>{tr("Accept")}</button>
         </Card>
       ))}
 
       {done.length > 0 && (
         <>
-          <h3>Completed</h3>
+          <h3>{tr("Completed")}</h3>
           {done.map((r) => <Card key={r.id} r={r} />)}
         </>
       )}

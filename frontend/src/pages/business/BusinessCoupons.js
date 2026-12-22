@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
+import { showDate, showDateTime } from "../../utils/dates";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
 import QRScanner from "../../components/QRScanner";
 
 export default function BusinessCoupons() {
+  const tr = useTr();
   const [code, setCode] = useState("");
   const [scanning, setScanning] = useState(false);
   const [found, setFound] = useState(null);
@@ -22,7 +25,7 @@ export default function BusinessCoupons() {
       const { data } = await api.get("/rewards/business/coupons/lookup/", { params: { code: value } });
       setFound(data);
     } catch (err) {
-      setError(apiError(err, "Coupon not found."));
+      setError(apiError(err, tr("Coupon not found.")));
     }
   };
 
@@ -41,7 +44,7 @@ export default function BusinessCoupons() {
     setError(null);
     try {
       const { data } = await api.post("/rewards/business/coupons/use/", { code: found.code });
-      setMessage(`Coupon ${data.code} accepted ✓ — give ${data.citizen_name} their “${data.offer_title}”.`);
+      setMessage(tr("Coupon {code} accepted ✓ — give {name} their “{offer}”.", { code: data.code, name: data.citizen_name, offer: data.offer_title }));
       setFound(null);
       setCode("");
       load();
@@ -52,13 +55,13 @@ export default function BusinessCoupons() {
 
   return (
     <div style={ui.container}>
-      <h2>Validate a coupon</h2>
+      <h2>{tr("Validate a coupon")}</h2>
       <form onSubmit={lookup} style={{ ...ui.row, marginBottom: 16 }}>
         <input style={{ ...ui.input, flex: 1, textTransform: "uppercase", fontFamily: "monospace" }}
           placeholder="RC-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} required />
-        <button style={ui.button} type="submit">Check</button>
+        <button style={ui.button} type="submit">{tr("Check")}</button>
         <button style={scanning ? ui.ghostButton : ui.smallButton} type="button"
-          onClick={() => setScanning(!scanning)}>{scanning ? "Close camera" : "Scan QR"}</button>
+          onClick={() => setScanning(!scanning)}>{scanning ? tr("Close camera") : tr("Scan QR")}</button>
       </form>
       {scanning && <QRScanner onScan={onScan} />}
       {error && <p style={ui.error}>{error}</p>}
@@ -68,16 +71,16 @@ export default function BusinessCoupons() {
           <div><strong>{found.offer_title}</strong> — {found.citizen_name}</div>
           <div style={{ margin: "8px 0" }}><Badge status={found.status} /></div>
           {found.status === "active"
-            ? <button style={ui.button} onClick={use}>Mark as used</button>
-            : <p style={ui.error}>Already used on {new Date(found.used_at).toLocaleString()}.</p>}
+            ? <button style={ui.button} onClick={use}>{tr("Mark as used")}</button>
+            : <p style={ui.error}>{tr("Already used on {date}.", { date: showDateTime(found.used_at) })}</p>}
         </div>
       )}
 
-      <h3>Redeemed coupons</h3>
-      {coupons.length === 0 ? <p>No coupons yet.</p> : (
+      <h3>{tr("Redeemed coupons")}</h3>
+      {coupons.length === 0 ? <p>{tr("No coupons yet.")}</p> : (
         <table style={ui.table}>
           <thead>
-            <tr><th style={ui.th}>Code</th><th style={ui.th}>Offer</th><th style={ui.th}>Citizen</th><th style={ui.th}>Date</th><th style={ui.th}>Status</th></tr>
+            <tr><th style={ui.th}>{tr("Code")}</th><th style={ui.th}>{tr("Offer")}</th><th style={ui.th}>{tr("Citizen")}</th><th style={ui.th}>{tr("Date")}</th><th style={ui.th}>{tr("Status")}</th></tr>
           </thead>
           <tbody>
             {coupons.map((c) => (
@@ -85,7 +88,7 @@ export default function BusinessCoupons() {
                 <td style={{ ...ui.td, fontFamily: "monospace" }}>{c.code}</td>
                 <td style={ui.td}>{c.offer_title}</td>
                 <td style={ui.td}>{c.citizen_name}</td>
-                <td style={ui.td}>{new Date(c.created_at).toLocaleDateString()}</td>
+                <td style={ui.td}>{showDate(c.created_at)}</td>
                 <td style={ui.td}><Badge status={c.status} /></td>
               </tr>
             ))}

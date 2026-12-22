@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { useTr } from "../../i18n/LanguageContext";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/axios";
 import { apiError } from "../../utils/errors";
 import ui from "../../styles/ui";
 
 export default function Profile() {
+  const tr = useTr();
   const { user, updateUser } = useAuth();
   const [form, setForm] = useState({ phone: user.phone, address: user.address });
   const [saved, setSaved] = useState(false);
@@ -23,27 +25,27 @@ export default function Profile() {
       updateUser(data);
       setSaved(true);
     } catch (err) {
-      setError(apiError(err, "Failed to update profile."));
+      setError(apiError(err, tr("Failed to update profile.")));
     }
   };
 
   return (
     <div style={ui.container}>
-      <h2>My Profile</h2>
-      <p><strong>Username:</strong> {user.username}</p>
-      <p><strong>Email:</strong> {user.email}</p>
-      <p><strong>Role:</strong> {user.role}</p>
-      <p><strong>Status:</strong> {user.is_approved ? "Approved" : "Pending approval"}</p>
+      <h2>{tr("My Profile")}</h2>
+      <p><strong>{tr("Username")}:</strong> {user.username}</p>
+      <p><strong>{tr("Email")}:</strong> {user.email}</p>
+      <p><strong>{tr("Role")}:</strong> {tr(user.role)}</p>
+      <p><strong>{tr("Status")}:</strong> {user.is_approved ? tr("Approved") : tr("Pending approval")}</p>
 
-      <h3>Edit Profile</h3>
+      <h3>{tr("Edit Profile")}</h3>
       <form onSubmit={handleSubmit} style={ui.form}>
-        <input name="phone" placeholder="Phone" value={form.phone}
+        <input name="phone" placeholder={tr("Phone")} value={form.phone}
           onChange={handleChange} style={ui.input} />
-        <input name="address" placeholder="Address" value={form.address}
+        <input name="address" placeholder={tr("Address")} value={form.address}
           onChange={handleChange} style={ui.input} />
-        {saved && <p style={ui.success}>Profile updated.</p>}
+        {saved && <p style={ui.success}>{tr("Profile updated.")}</p>}
         {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" style={ui.button}>Save changes</button>
+        <button type="submit" style={ui.button}>{tr("Save changes")}</button>
       </form>
     </div>
   );
