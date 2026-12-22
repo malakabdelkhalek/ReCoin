@@ -2,8 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import ui from "../styles/ui";
+import { Bell, CircleCheck, Factory, Gift, Package, Sprout, Ticket, Truck, User } from "lucide-react";
+import CoinIcon from "../components/CoinIcon";
 
-const ICONS = { pickup: "🚚", collection: "✅", coins: "🪙", offer: "🎁", coupon: "🎟️", account: "👤", eco_points: "🌱", lot: "📦", order: "🏭" };
+const ICONS = {
+  pickup: Truck, collection: CircleCheck, coins: CoinIcon, offer: Gift, coupon: Ticket, account: User,
+  eco_points: Sprout, lot: Package, order: Factory,
+};
 
 export default function Notifications() {
   const [items, setItems] = useState([]);
@@ -28,16 +33,20 @@ export default function Notifications() {
         <h2>Notifications</h2>
         {items.some((n) => !n.is_read) && <button style={ui.smallButton} onClick={readAll}>Mark all as read</button>}
       </div>
-      {items.length === 0 ? <p>No notifications yet.</p> : items.map((n) => (
-        <div key={n.id} onClick={() => open(n)}
-          style={{ ...ui.card, cursor: "pointer", background: n.is_read ? "white" : "#e8f5e9", display: "flex", gap: 12 }}>
-          <span style={{ fontSize: "1.4rem" }}>{ICONS[n.kind] || "🔔"}</span>
+      {items.length === 0 ? <p>No notifications yet.</p> : items.map((n) => {
+        const Icon = ICONS[n.kind] || Bell;
+        return (
+        <div key={n.id} role="button" tabIndex={0} onClick={() => open(n)}
+          onKeyDown={(e) => e.key === "Enter" && open(n)}
+          style={{ ...ui.card, cursor: "pointer", background: n.is_read ? "white" : "var(--glass-tint)", display: "flex", gap: 12 }}>
+          <Icon size={24} />
           <div>
             <div style={{ fontWeight: n.is_read ? "normal" : "bold" }}>{n.message}</div>
             <div style={ui.muted}>{new Date(n.created_at).toLocaleString()}</div>
           </div>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

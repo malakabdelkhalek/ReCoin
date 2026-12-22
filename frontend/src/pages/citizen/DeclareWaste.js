@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import api from "../../api/axios";
 import { apiError } from "../../utils/errors";
+import ui, { Badge } from "../../styles/ui";
 
 export default function DeclareWaste() {
   const [materials, setMaterials] = useState([]);
@@ -48,11 +49,11 @@ export default function DeclareWaste() {
   };
 
   return (
-    <div style={styles.container}>
+    <div style={ui.container}>
       <h2>Declare Waste</h2>
-      <form onSubmit={handleSubmit} style={styles.form}>
+      <form onSubmit={handleSubmit} style={ui.form}>
         <select name="material" value={form.material} onChange={handleChange}
-          required style={styles.input}>
+          required style={ui.input}>
           <option value="">Select material…</option>
           {materials.map((m) => (
             <option key={m.id} value={m.id}>
@@ -62,33 +63,33 @@ export default function DeclareWaste() {
         </select>
         <input name="quantity" type="number" min="0.01" step="0.01"
           placeholder="Quantity" value={form.quantity}
-          onChange={handleChange} required style={styles.input} />
-        <label style={styles.fileLabel}>
+          onChange={handleChange} required style={ui.input} />
+        <label style={{ display: "flex", flexDirection: "column", ...ui.muted }}>
           Photo (optional)
           <input type="file" accept="image/*" onChange={handlePhoto} style={{ marginTop: 4 }} />
         </label>
-        {success && <p style={styles.success}>Declaration submitted! A collector will verify it.</p>}
-        {error && <p style={styles.error}>{error}</p>}
-        <button type="submit" style={styles.button}>Submit Declaration</button>
+        {success && <p style={ui.success}>Declaration submitted! A collector will verify it.</p>}
+        {error && <p style={ui.error}>{error}</p>}
+        <button type="submit" style={ui.button}>Submit Declaration</button>
       </form>
 
       <h3>My Declarations</h3>
       {declarations.length === 0 ? (
         <p>No declarations yet.</p>
       ) : (
-        <table style={styles.table}>
+        <table style={ui.table}>
           <thead>
             <tr>
-              <th>Material</th><th>Quantity</th><th>Status</th><th>Date</th>
+              <th style={ui.th}>Material</th><th style={ui.th}>Quantity</th><th style={ui.th}>Status</th><th style={ui.th}>Date</th>
             </tr>
           </thead>
           <tbody>
             {declarations.map((d) => (
               <tr key={d.id}>
-                <td>{d.material_name}</td>
-                <td>{d.quantity}</td>
-                <td>{d.status}</td>
-                <td>{new Date(d.created_at).toLocaleDateString()}</td>
+                <td style={ui.td}>{d.material_name}</td>
+                <td style={ui.td}>{d.quantity}</td>
+                <td style={ui.td}><Badge status={d.status} /></td>
+                <td style={ui.td}>{new Date(d.created_at).toLocaleDateString()}</td>
               </tr>
             ))}
           </tbody>
@@ -97,14 +98,3 @@ export default function DeclareWaste() {
     </div>
   );
 }
-
-const styles = {
-  container: { maxWidth: 600, margin: "40px auto", padding: "0 16px" },
-  form: { display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 },
-  input: { padding: "10px", fontSize: "1rem", borderRadius: 4, border: "1px solid #ccc" },
-  fileLabel: { display: "flex", flexDirection: "column", fontSize: "0.9rem", color: "#555" },
-  button: { padding: "10px", backgroundColor: "#2e7d32", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontSize: "1rem" },
-  error: { color: "red" },
-  success: { color: "green" },
-  table: { width: "100%", borderCollapse: "collapse" },
-};

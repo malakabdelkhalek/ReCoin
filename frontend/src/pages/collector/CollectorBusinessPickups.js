@@ -55,7 +55,7 @@ export default function CollectorBusinessPickups() {
         <span><Badge status={p.kind} /> <Badge status={p.status} /></span>
       </div>
       <div>{new Date(p.date).toLocaleDateString()} · {p.time_slot}</div>
-      <div>{p.address}{p.business_phone && ` · ☎ ${p.business_phone}`}</div>
+      <div>{p.address}{p.business_phone && `, phone ${p.business_phone}`}</div>
       <div style={ui.muted}>{p.description}{p.item_count ? ` (${p.item_count} items)` : ""}</div>
       {p.photo && <a href={p.photo} target="_blank" rel="noreferrer">See photo</a>}
     </>

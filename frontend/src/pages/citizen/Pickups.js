@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
 import { localDate } from "../../utils/dates";
+import { MapPin } from "lucide-react";
 
 const tomorrow = () => localDate(1);
 
@@ -90,7 +91,7 @@ export default function Pickups() {
               <option>Morning</option><option>Afternoon</option><option>Evening</option>
             </select>
             <button type="button" onClick={useMyLocation} style={ui.smallButton}>
-              {coords ? "📍 Location added" : "📍 Use my location"}
+              <MapPin size={18} style={{ verticalAlign: "-3px" }} /> {coords ? "Location added" : "Use my location"}
             </button>
           </div>
           <input style={ui.input} placeholder="Note for the collector (optional)" value={form.note}

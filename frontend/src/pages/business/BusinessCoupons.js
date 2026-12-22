@@ -58,7 +58,7 @@ export default function BusinessCoupons() {
           placeholder="RC-XXXX-XXXX" value={code} onChange={(e) => setCode(e.target.value)} required />
         <button style={ui.button} type="submit">Check</button>
         <button style={scanning ? ui.ghostButton : ui.smallButton} type="button"
-          onClick={() => setScanning(!scanning)}>{scanning ? "Close camera" : "📷 Scan QR"}</button>
+          onClick={() => setScanning(!scanning)}>{scanning ? "Close camera" : "Scan QR"}</button>
       </form>
       {scanning && <QRScanner onScan={onScan} />}
       {error && <p style={ui.error}>{error}</p>}

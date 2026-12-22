@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import { apiError } from "../../utils/errors";
+import ui from "../../styles/ui";
 
 export default function PendingAccounts() {
   const [accounts, setAccounts] = useState([]);
@@ -24,30 +25,30 @@ export default function PendingAccounts() {
     }
   };
 
-  if (loading) return <p style={styles.msg}>Loading…</p>;
+  if (loading) return <p style={ui.container}>Loading…</p>;
 
   return (
-    <div style={styles.container}>
+    <div style={ui.container}>
       <h2>Pending Account Approvals</h2>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "var(--danger)" }}>{error}</p>}
       {accounts.length === 0 ? (
         <p>No accounts waiting for approval.</p>
       ) : (
-        <table style={styles.table}>
+        <table style={ui.table}>
           <thead>
             <tr>
-              <th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th>
+              <th style={ui.th}>Username</th><th style={ui.th}>Email</th><th style={ui.th}>Role</th><th style={ui.th}>Joined</th><th style={ui.th}>Action</th>
             </tr>
           </thead>
           <tbody>
             {accounts.map((a) => (
               <tr key={a.id}>
-                <td>{a.username}</td>
-                <td>{a.email}</td>
-                <td>{a.role}</td>
-                <td>{new Date(a.date_joined).toLocaleDateString()}</td>
-                <td>
-                  <button onClick={() => approve(a.id)} style={styles.approveBtn}>
+                <td style={ui.td}>{a.username}</td>
+                <td style={ui.td}>{a.email}</td>
+                <td style={ui.td}>{a.role}</td>
+                <td style={ui.td}>{new Date(a.date_joined).toLocaleDateString()}</td>
+                <td style={ui.td}>
+                  <button onClick={() => approve(a.id)} style={ui.smallButton}>
                     Approve
                   </button>
                 </td>
@@ -59,10 +60,3 @@ export default function PendingAccounts() {
     </div>
   );
 }
-
-const styles = {
-  container: { maxWidth: 800, margin: "40px auto", padding: "0 16px" },
-  table: { width: "100%", borderCollapse: "collapse" },
-  approveBtn: { backgroundColor: "#2e7d32", color: "white", border: "none", padding: "6px 12px", borderRadius: 4, cursor: "pointer" },
-  msg: { textAlign: "center", marginTop: 40 },
-};

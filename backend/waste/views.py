@@ -8,7 +8,7 @@ class MaterialListView(generics.ListAPIView):
     """Public list of recyclable materials and their coin rates."""
     queryset = Material.objects.all()
     serializer_class = MaterialSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [permissions.AllowAny]  # shown on the landing page
 
 
 class DeclarationListCreateView(generics.ListCreateAPIView):

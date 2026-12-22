@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
 import ui, { Badge, GreenLabel, currentPosition } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
+import { MapPin, Sprout } from "lucide-react";
 
 // US13 (Eco Points + green label) and US14 (spend them on visibility). Used by businesses and factories.
 const CATEGORIES = ["cafe", "restaurant", "hotel", "gym", "shop", "factory", "other"];
@@ -56,7 +57,7 @@ export default function EcoPoints() {
       <div style={{ ...ui.row, alignItems: "stretch" }}>
         <div style={{ ...ui.card, flex: 1, textAlign: "center" }}>
           <div style={ui.muted}>Balance</div>
-          <div style={styles.big}>{Number(data.balance)} 🌱</div>
+          <div style={styles.big}>{Number(data.balance)} <Sprout size={22} style={{ verticalAlign: "-3px" }} /></div>
           <div style={ui.muted}>{Number(label.earned)} earned in total</div>
         </div>
         <div style={{ ...ui.card, flex: 1, textAlign: "center" }}>
@@ -70,7 +71,7 @@ export default function EcoPoints() {
               {label.next.missing_activity > 0 &&
                 `${label.next.missing_activity} more ${user.role === "factory" ? "deliveries" : "pickups"} in 90 days`}
             </div>
-          ) : <div style={ui.muted}>Highest level reached 🎉</div>}
+          ) : <div style={ui.muted}>Highest level reached</div>}
           <div style={ui.muted}>{label.activity_90_days} {user.role === "factory" ? "deliveries" : "pickups"} in the last 90 days</div>
         </div>
       </div>
@@ -83,7 +84,7 @@ export default function EcoPoints() {
             <div key={o.kind} style={ui.card}>
               <div style={styles.head}>
                 <strong>{o.name}</strong>
-                <span>{o.cost} 🌱{o.days ? ` · ${o.days} days` : ""}</span>
+                <span>{o.cost} <Sprout size={22} style={{ verticalAlign: "-3px" }} />{o.days ? ` · ${o.days} days` : ""}</span>
               </div>
               {o.kind !== "featured" && (
                 <input style={{ ...ui.input, width: "95%", marginTop: 8 }} maxLength={200}
@@ -125,7 +126,7 @@ export default function EcoPoints() {
                 {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
               <button type="button" style={ui.smallButton} onClick={locate}>
-                📍 {profile.latitude || profile.lat ? "Location set" : "Use my location"}
+                <MapPin size={18} style={{ verticalAlign: "-3px" }} /> {profile.latitude || profile.lat ? "Location set" : "Use my location"}
               </button>
             </div>
             <input style={ui.input} placeholder="Address" value={profile.address}
@@ -144,7 +145,7 @@ export default function EcoPoints() {
               <tr key={t.id}>
                 <td style={ui.td}>{new Date(t.created_at).toLocaleString()}</td>
                 <td style={ui.td}>{t.description}</td>
-                <td style={{ ...ui.td, color: Number(t.amount) >= 0 ? "#2e7d32" : "#c62828" }}>
+                <td style={{ ...ui.td, color: Number(t.amount) >= 0 ? "var(--glass)" : "var(--danger)" }}>
                   {Number(t.amount) >= 0 ? "+" : ""}{Number(t.amount)}
                 </td>
               </tr>
@@ -157,6 +158,6 @@ export default function EcoPoints() {
 }
 
 const styles = {
-  big: { fontSize: "2.4rem", fontWeight: "bold", color: "#2e7d32", margin: "8px 0" },
+  big: { fontSize: "2.4rem", fontWeight: "bold", color: "var(--glass)", margin: "8px 0" },
   head: { display: "flex", justifyContent: "space-between", alignItems: "center" },
 };

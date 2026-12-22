@@ -46,7 +46,7 @@ export default function CollectorPickups() {
         <Badge status={r.status} />
       </div>
       <div>{new Date(r.preferred_date).toLocaleDateString()} · {r.time_slot}</div>
-      <div>{r.address}{r.citizen_phone && ` · ☎ ${r.citizen_phone}`}</div>
+      <div>{r.address}{r.citizen_phone && `, phone ${r.citizen_phone}`}</div>
       <div style={ui.muted}>{r.declaration_details.map((d) => `${d.material_name} × ${d.quantity}`).join(", ")}</div>
       {r.note && <div style={ui.muted}>“{r.note}”</div>}
       <div style={{ ...ui.row, marginTop: 8 }}>{children}</div>
@@ -74,7 +74,7 @@ export default function CollectorPickups() {
       {mine.length === 0 ? <p style={ui.muted}>None yet — accept a request below.</p> : mine.map((r) => (
         <Card key={r.id} r={r}>
           <Link to={`/collector/validate?pickup=${r.id}`} style={{ ...ui.smallButton, textDecoration: "none" }}>
-            📷 Scan QR & validate
+            Scan QR & validate
           </Link>
           <button style={ui.ghostButton} onClick={() => act(r.id, "cancel")}>Release</button>
         </Card>

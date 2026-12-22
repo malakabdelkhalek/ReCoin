@@ -1,40 +1,42 @@
-// Shared inline styles so every Sprint 2 page looks the same as Sprint 1.
-export const GREEN = "#2e7d32";
+import { Leaf } from "lucide-react";
+
+// Shared styles of every page inside the app. The colours are defined in index.css.
+export const GREEN = "var(--glass)";
 
 const ui = {
-  container: { maxWidth: 760, margin: "40px auto", padding: "0 16px" },
-  form: { display: "flex", flexDirection: "column", gap: 12, marginBottom: 32 },
-  row: { display: "flex", gap: 12, flexWrap: "wrap" },
-  input: { padding: "10px", fontSize: "1rem", borderRadius: 4, border: "1px solid #ccc" },
-  button: { padding: "10px 16px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontSize: "1rem" },
-  smallButton: { padding: "6px 12px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 4, cursor: "pointer" },
-  ghostButton: { padding: "6px 12px", background: "white", color: "#b71c1c", border: "1px solid #b71c1c", borderRadius: 4, cursor: "pointer" },
-  card: { border: "1px solid #e0e0e0", borderRadius: 8, padding: 16, marginBottom: 12, background: "white" },
-  table: { width: "100%", borderCollapse: "collapse" },
-  th: { textAlign: "left", borderBottom: "2px solid #e0e0e0", padding: "8px 4px" },
-  td: { borderBottom: "1px solid #eee", padding: "8px 4px" },
-  error: { color: "#c62828" },
-  success: { color: GREEN },
-  muted: { color: "#777", fontSize: "0.9rem" },
+  container: { maxWidth: 960, margin: "0 auto", padding: "40px 20px 72px" },
+  form: { display: "flex", flexDirection: "column", gap: 14, marginBottom: 32, padding: 20, background: "var(--sheet)", border: "1px solid var(--line)", borderRadius: 14 },
+  row: { display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" },
+  input: { padding: "11px 12px", fontSize: "1rem", borderRadius: 8, border: "1px solid #8fa19b" },
+  button: { padding: "12px 20px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 10, cursor: "pointer", fontSize: "1rem", fontWeight: 650 },
+  smallButton: { padding: "9px 15px", backgroundColor: GREEN, color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
+  ghostButton: { padding: "9px 15px", background: "var(--sheet)", color: "var(--danger)", border: "1px solid currentColor", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
+  card: { border: "1px solid var(--line)", borderRadius: 14, padding: 18, marginBottom: 12, background: "var(--sheet)" },
+  table: { width: "100%", borderCollapse: "collapse", background: "var(--sheet)", border: "1px solid var(--line)" },
+  th: { textAlign: "left", borderBottom: "1px solid var(--line)", padding: "12px 14px", color: "var(--ink-soft)", fontWeight: 600 },
+  td: { borderBottom: "1px solid var(--line)", padding: "12px 14px", verticalAlign: "top" },
+  error: { color: "var(--danger)", fontWeight: 600 },
+  success: { color: GREEN, fontWeight: 600 },
+  muted: { color: "var(--ink-soft)", fontSize: "0.95rem" },
 };
 
 export const STATUS_COLORS = {
-  pending: "#f9a825", accepted: "#1565c0", completed: GREEN, verified: GREEN,
-  cancelled: "#757575", rejected: "#c62828", active: GREEN, used: "#757575",
-  available: GREEN, ordered: "#1565c0", delivered: "#6a1b9a", placed: "#1565c0",
-  regular: "#00796b", bulky: "#ef6c00",
+  pending: "#8a5a00", accepted: "var(--pet)", completed: GREEN, verified: GREEN,
+  cancelled: "#5f6d68", rejected: "var(--danger)", active: GREEN, used: "#5f6d68",
+  available: GREEN, ordered: "var(--pet)", delivered: "#6a3a8c", placed: "var(--pet)",
+  regular: "#1d6a72", bulky: "#a3470b",
 };
 
 // Sprint 3: green label (Bronze, Silver, Gold)
-const LABEL_COLORS = { bronze: "#a0522d", silver: "#78909c", gold: "#c9a227" };
+const LABEL_COLORS = { bronze: "#96502c", silver: "#5c6f78", gold: "#8a6400" };
 
 export function GreenLabel({ level }) {
-  if (!level) return <span style={{ color: "#777", fontSize: "0.85rem" }}>No label yet</span>;
+  if (!level) return <span style={{ color: "var(--ink-soft)", fontSize: "0.9rem" }}>No label yet</span>;
   return (
     <span style={{
-      background: LABEL_COLORS[level], color: "white", borderRadius: 12, padding: "2px 10px",
+      background: LABEL_COLORS[level], color: "white", borderRadius: 6, padding: "3px 9px",
       fontSize: "0.8rem", fontWeight: "bold", textTransform: "capitalize",
-    }}>🌿 {level}</span>
+    }}><Leaf size={14} style={{ verticalAlign: "-2px" }} /> {level}</span>
   );
 }
 
@@ -54,8 +56,8 @@ export function currentPosition() {
 export function Badge({ status }) {
   return (
     <span style={{
-      background: STATUS_COLORS[status] || "#999", color: "white", borderRadius: 12,
-      padding: "2px 10px", fontSize: "0.8rem", textTransform: "capitalize",
+      background: STATUS_COLORS[status] || "#5f6d68", color: "white", borderRadius: 6,
+      padding: "3px 9px", fontSize: "0.8rem", textTransform: "capitalize",
     }}>{status}</span>
   );
 }

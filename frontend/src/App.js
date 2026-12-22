@@ -3,6 +3,8 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { homeFor } from "./utils/home";
 import PrivateRoute from "./components/PrivateRoute";
 import Navbar from "./components/Navbar";
+import CursorFlake from "./components/CursorFlake";
+import Landing from "./landing/Landing";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import Profile from "./pages/citizen/Profile";
@@ -27,9 +29,10 @@ import "leaflet/dist/leaflet.css";
 
 const guard = (element, role) => <PrivateRoute role={role}>{element}</PrivateRoute>;
 
-// Unknown address or logo: go to the user's own first page
+// Logo or "/": visitors see the landing page, users their own first page
 function Home() {
   const { user } = useAuth();
+  if (!user) return <Landing />;
   return <Navigate to={homeFor(user)} replace />;
 }
 
@@ -37,8 +40,10 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <CursorFlake />
         <Navbar />
         <Routes>
+          <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -73,7 +78,7 @@ export default function App() {
           <Route path="/admin/pending" element={guard(<PendingAccounts />, "admin")} />
 
           {/* Default redirect */}
-          <Route path="*" element={<Home />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

@@ -3,6 +3,7 @@ import api from "../../api/axios";
 import ui, { Badge, WEEKDAYS, currentPosition } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
 import { localDate } from "../../utils/dates";
+import { MapPin } from "lucide-react";
 
 // US11 (regular pickups) + US12 (bulky items)
 const EMPTY_SCHEDULE = { materials: [], weekday: 0, time_slot: "Morning", address: "", note: "", latitude: null, longitude: null };
@@ -97,7 +98,7 @@ export default function BusinessPickups() {
             <option>Morning</option><option>Afternoon</option><option>Evening</option>
           </select>
           <button type="button" style={ui.smallButton} onClick={useLocation}>
-            📍 {schedule.latitude ? "Location saved" : "Use my location"}
+            <MapPin size={18} style={{ verticalAlign: "-3px" }} /> {schedule.latitude ? "Location saved" : "Use my location"}
           </button>
         </div>
         <input style={ui.input} placeholder="Address" required value={schedule.address}

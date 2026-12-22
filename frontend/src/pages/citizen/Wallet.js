@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../../api/axios";
 import ui from "../../styles/ui";
+import CoinIcon from "../../components/CoinIcon";
 
 export default function Wallet() {
   const [wallet, setWallet] = useState(null);
@@ -31,13 +32,14 @@ export default function Wallet() {
       <h2>My Coins</h2>
       <div style={styles.top}>
         <div style={{ ...ui.card, ...styles.balance }}>
+          <div className="wallet-coin"><CoinIcon size={92} /></div>
           <div style={ui.muted}>Balance</div>
-          <div style={styles.amount}>{Number(wallet.balance).toFixed(0)} 🪙</div>
+          <div style={styles.amount}>{Number(wallet.balance).toFixed(0)}</div>
           <div style={ui.muted}>Exchange them in Offers</div>
         </div>
         <div style={{ ...ui.card, textAlign: "center" }}>
           <div style={ui.muted}>Show this QR code to the collector</div>
-          <div style={{ padding: 12, background: "white" }}>
+          <div id="my-qr" style={{ padding: 12, background: "white" }}>
             <QRCodeSVG value={wallet.qr_code} size={180} level="M" />
           </div>
           <button onClick={copy} style={ui.smallButton}>{copied ? "Copied ✓" : "Copy code"}</button>
@@ -57,7 +59,7 @@ export default function Wallet() {
               <tr key={t.id}>
                 <td style={ui.td}>{new Date(t.created_at).toLocaleString()}</td>
                 <td style={ui.td}>{t.description}</td>
-                <td style={{ ...ui.td, fontWeight: "bold", color: t.amount >= 0 ? "#2e7d32" : "#c62828" }}>
+                <td style={{ ...ui.td, fontWeight: "bold", color: t.amount >= 0 ? "var(--glass)" : "var(--danger)" }}>
                   {t.amount >= 0 ? "+" : ""}{Number(t.amount).toFixed(2)}
                 </td>
               </tr>
@@ -72,5 +74,5 @@ export default function Wallet() {
 const styles = {
   top: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 },
   balance: { display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 8 },
-  amount: { fontSize: "3rem", fontWeight: "bold", color: "#2e7d32" },
+  amount: { fontSize: "3.6rem", fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums" },
 };

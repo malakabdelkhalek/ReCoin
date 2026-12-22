@@ -204,7 +204,8 @@ class PermissionMatrix(Base):
             "/api/rewards/business/coupons/": {"business"},
         }
         for url, allowed in matrix.items():
-            self.assertEqual(APIClient().get(url).status_code, 401, url)
+            public = url == "/api/waste/materials/"  # rates are shown on the landing page
+            self.assertEqual(APIClient().get(url).status_code, 200 if public else 401, url)
             for role, user in users.items():
                 self.assertEqual(client_for(user).get(url).status_code,
                                  200 if role in allowed else 403, f"{role} {url}")

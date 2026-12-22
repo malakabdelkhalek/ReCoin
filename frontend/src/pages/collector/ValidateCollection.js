@@ -72,7 +72,7 @@ export default function ValidateCollection() {
   if (result) {
     return (
       <div style={ui.container}>
-        <h2>✅ Collection validated</h2>
+        <h2>Collection validated</h2>
         <p><strong>{result.citizen_name}</strong> received <strong>{Number(result.total_coins).toFixed(2)} Coins</strong>.</p>
         <ul>
           {result.items.map((i) => (
@@ -95,8 +95,8 @@ export default function ValidateCollection() {
       {!scan && (
         <>
           <div style={{ ...ui.row, marginBottom: 12 }}>
-            <button style={mode === "camera" ? ui.smallButton : ui.ghostButton} onClick={() => setMode("camera")}>📷 Camera</button>
-            <button style={mode === "manual" ? ui.smallButton : ui.ghostButton} onClick={() => setMode("manual")}>⌨️ Paste code</button>
+            <button style={mode === "camera" ? ui.smallButton : ui.ghostButton} onClick={() => setMode("camera")}>Camera</button>
+            <button style={mode === "manual" ? ui.smallButton : ui.ghostButton} onClick={() => setMode("manual")}>Paste code</button>
           </div>
           {mode === "camera" ? (
             <QRScanner onScan={lookup} />
@@ -113,7 +113,7 @@ export default function ValidateCollection() {
       {scan && (
         <div>
           <div style={ui.card}>
-            Citizen: <strong>{scan.citizen.username}</strong>{scan.citizen.phone && ` · ☎ ${scan.citizen.phone}`}
+            Citizen: <strong>{scan.citizen.username}</strong>{scan.citizen.phone && `, phone ${scan.citizen.phone}`}
           </div>
 
           <div style={{ ...ui.row, marginBottom: 12 }}>

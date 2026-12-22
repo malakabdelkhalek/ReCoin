@@ -138,5 +138,5 @@ export default function CollectorLots() {
 
 const styles = {
   head: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 },
-  link: { background: "none", border: "none", color: "#1565c0", cursor: "pointer", padding: 0 },
+  link: { background: "none", border: "none", color: "var(--pet)", cursor: "pointer", padding: 0 },
 };

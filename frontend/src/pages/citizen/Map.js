@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker } from "react-leaflet";
 import L from "leaflet";
 import api from "../../api/axios";
-import { GreenLabel } from "../../styles/ui";
+import ui, { GreenLabel } from "../../styles/ui";
 
 // Fix Leaflet's default marker icon broken by webpack
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
+import { Star } from "lucide-react";
 
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -33,10 +34,10 @@ export default function Map() {
   }, []);
 
   return (
-    <div style={styles.container}>
+    <div style={ui.container}>
       <h2>Drop-off Points</h2>
-      {error && <p style={styles.error}>{error}</p>}
-      <MapContainer center={TUNIS_CENTER} zoom={12} style={styles.map}>
+      {error && <p style={ui.error}>{error}</p>}
+      <MapContainer center={TUNIS_CENTER} zoom={12} style={{ height: 500, width: "100%", borderRadius: 14 }}>
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -52,9 +53,9 @@ export default function Map() {
         ))}
         {businesses.filter((b) => b.lat !== null).map((b) => (
           <CircleMarker key={`b${b.id}`} center={[b.lat, b.lng]} radius={b.featured ? 12 : 8}
-            pathOptions={{ color: b.featured ? "#c9a227" : "#2e7d32", fillOpacity: 0.7 }}>
+            pathOptions={{ color: b.featured ? "#c9a227" : "var(--glass)", fillOpacity: 0.7 }}>
             <Popup>
-              <strong>{b.name}</strong>{b.featured && " ⭐"}<br />
+              <strong>{b.name}</strong>{b.featured && " (featured)"}<br />
               {b.category} · {b.address}<br />
               <GreenLabel level={b.label} />
             </Popup>
@@ -64,11 +65,11 @@ export default function Map() {
       {businesses.length > 0 && (
         <>
           <h3>Partner businesses</h3>
-          <p style={{ color: "#777" }}>Green circles are businesses; gold ones are featured this week.</p>
+          <p style={{ color: "var(--ink-soft)" }}>Green circles are businesses; gold ones are featured this week.</p>
           <ul>
             {businesses.map((b) => (
               <li key={b.id} style={{ marginBottom: 6 }}>
-                {b.featured && "⭐ "}<strong>{b.name}</strong> ({b.category}) <GreenLabel level={b.label} />
+                {b.featured && <Star size={16} style={{ verticalAlign: "-3px" }} />}{" "}<strong>{b.name}</strong> ({b.category}) <GreenLabel level={b.label} />
               </li>
             ))}
           </ul>
@@ -77,9 +78,3 @@ export default function Map() {
     </div>
   );
 }
-
-const styles = {
-  container: { maxWidth: 900, margin: "40px auto", padding: "0 16px" },
-  map: { height: "500px", width: "100%", borderRadius: 8 },
-  error: { color: "red" },
-};

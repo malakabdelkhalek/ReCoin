@@ -3,6 +3,8 @@ import { QRCodeSVG } from "qrcode.react";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
+import { Megaphone } from "lucide-react";
+import CoinIcon from "../../components/CoinIcon";
 
 export default function Offers() {
   const [offers, setOffers] = useState([]);
@@ -37,7 +39,7 @@ export default function Offers() {
     <div style={ui.container}>
       <h2>Offers</h2>
       {banners.map((b) => (
-        <div key={b.id} style={styles.promo}>📣 <strong>{b.business}</strong>: {b.message}</div>
+        <div key={b.id} style={styles.promo}><Megaphone size={18} style={{ verticalAlign: "-3px" }} /> <strong>{b.business}</strong>: {b.message}</div>
       ))}
       <p>You have <strong>{balance.toFixed(0)} Coins</strong>.</p>
       {message && <p style={{ ...ui.success, ...styles.banner }}>{message}</p>}
@@ -54,7 +56,7 @@ export default function Offers() {
               {o.stock !== null && <div style={ui.muted}>{o.stock} left</div>}
               <button style={{ ...ui.button, marginTop: 8, width: "100%", opacity: balance < o.coin_cost ? 0.5 : 1 }}
                 disabled={balance < o.coin_cost} onClick={() => redeem(o)}>
-                {o.coin_cost} 🪙 — Redeem
+                {o.coin_cost} <CoinIcon /> Redeem
               </button>
             </div>
           ))}
@@ -88,6 +90,6 @@ export default function Offers() {
 
 const styles = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 12 },
-  banner: { background: "#e8f5e9", padding: 12, borderRadius: 6 },
-  promo: { background: "#fff8e1", border: "1px solid #c9a227", padding: 10, borderRadius: 6, marginBottom: 8 },
+  banner: { background: "var(--glass-tint)", padding: 12, borderRadius: 6 },
+  promo: { background: "var(--brass-tint)", border: "1px solid var(--brass)", padding: 10, borderRadius: 6, marginBottom: 8 },
 };

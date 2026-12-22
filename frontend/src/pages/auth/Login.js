@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { homeFor } from "../../utils/home";
+import AuthLayout from "../../components/AuthLayout";
+import ui from "../../styles/ui";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -37,29 +39,20 @@ export default function Login() {
   };
 
   return (
-    <div style={styles.container}>
+    <AuthLayout message="Welcome back. What did you empty today?">
       <h2>Log in to ReCoin</h2>
-      {message && <p style={styles.success}>{message}</p>}
-      <form onSubmit={handleSubmit} style={styles.form}>
-        <input name="username" placeholder="Username" value={form.username}
-          onChange={handleChange} required style={styles.input} />
-        <input name="password" type="password" placeholder="Password" value={form.password}
-          onChange={handleChange} required style={styles.input} />
-        {error && <p style={styles.error}>{error}</p>}
-        <button type="submit" disabled={loading} style={styles.button}>
+      {message && <p style={ui.success}>{message}</p>}
+      <form onSubmit={handleSubmit}>
+        <input name="username" placeholder="Username" aria-label="Username" value={form.username}
+          onChange={handleChange} required style={ui.input} />
+        <input name="password" type="password" placeholder="Password" aria-label="Password" value={form.password}
+          onChange={handleChange} required style={ui.input} />
+        {error && <p style={ui.error}>{error}</p>}
+        <button type="submit" disabled={loading} style={ui.button}>
           {loading ? "Logging in…" : "Login"}
         </button>
       </form>
       <p>No account yet? <Link to="/register">Register</Link></p>
-    </div>
+    </AuthLayout>
   );
 }
-
-const styles = {
-  container: { maxWidth: 380, margin: "60px auto", padding: "0 16px" },
-  form: { display: "flex", flexDirection: "column", gap: 12 },
-  input: { padding: "10px", fontSize: "1rem", borderRadius: 4, border: "1px solid #ccc" },
-  button: { padding: "10px", backgroundColor: "#2e7d32", color: "white", border: "none", borderRadius: 4, cursor: "pointer", fontSize: "1rem" },
-  error: { color: "red", fontSize: "0.9rem" },
-  success: { color: "green", fontSize: "0.9rem" },
-};

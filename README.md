@@ -53,7 +53,7 @@ Business rules live in each app's `services.py`, so they are written once, reuse
 
 | Layer | Tech |
 |---|---|
-| Frontend | React 19, React Router, Axios, React-Leaflet, html5-qrcode, qrcode.react |
+| Frontend | React 19, Three.js (landing page), React Router, Axios, React-Leaflet, html5-qrcode, qrcode.react |
 | Backend | Django 5, Django REST Framework, SimpleJWT, GeoDjango, drf-spectacular (API docs) |
 | Database | PostgreSQL + PostGIS |
 

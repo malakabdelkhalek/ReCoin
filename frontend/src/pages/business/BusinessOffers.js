@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api/axios";
 import ui, { Badge } from "../../styles/ui";
 import { apiError } from "../../utils/errors";
+import CoinIcon from "../../components/CoinIcon";
 
 const EMPTY = { title: "", description: "", coin_cost: "", stock: "", valid_until: "" };
 
@@ -75,7 +76,7 @@ export default function BusinessOffers() {
             {offers.map((o) => (
               <tr key={o.id}>
                 <td style={ui.td}><strong>{o.title}</strong><div style={ui.muted}>{o.description}</div></td>
-                <td style={ui.td}>{o.coin_cost} 🪙</td>
+                <td style={ui.td}>{o.coin_cost} <CoinIcon /></td>
                 <td style={ui.td}>{o.stock ?? "∞"}</td>
                 <td style={ui.td}>{o.redeemed_count}</td>
                 <td style={ui.td}><Badge status={o.is_active ? "active" : "cancelled"} /></td>

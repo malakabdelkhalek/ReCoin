@@ -1,5 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import CoinIcon from "./CoinIcon";
 import NotificationBell from "./NotificationBell";
 
 const LINKS = {
@@ -35,6 +38,9 @@ const LINKS = {
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false); // phone menu
+  useEffect(() => setOpen(false), [pathname]);
 
   const handleLogout = () => {
     logout();
@@ -42,55 +48,26 @@ export default function Navbar() {
   };
 
   return (
-    <nav style={styles.nav}>
-      <Link to="/" style={styles.brand}>ReCoin ♻️</Link>
-      <div style={styles.links}>
+    <nav className="nav">
+      <Link to="/" className="nav-brand"><CoinIcon size={30} />ReCoin</Link>
+      {user && <NotificationBell />}
+      <button className="nav-toggle" type="button" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"}
+        onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+      <div className="nav-links" data-open={open}>
         {user ? (
           <>
             {user.is_approved &&
-              (LINKS[user.role] || []).map(([to, label]) => (
-                <Link key={to} to={to} style={styles.link}>{label}</Link>
-              ))}
-            <NotificationBell />
-            <Link to="/profile" style={styles.link}>{user.username}</Link>
-            <button onClick={handleLogout} style={styles.button}>Logout</button>
+              (LINKS[user.role] || []).map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+            <NavLink to="/profile">{user.username}</NavLink>
+            <button type="button" onClick={handleLogout}>Logout</button>
           </>
         ) : (
           <>
-            <Link to="/login" style={styles.link}>Login</Link>
-            <Link to="/register" style={styles.link}>Register</Link>
+            <NavLink to="/login">Login</NavLink>
+            <NavLink to="/register">Register</NavLink>
           </>
         )}
       </div>
     </nav>
   );
 }
-
-const styles = {
-  nav: {
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    padding: "12px 24px",
-    backgroundColor: "#2e7d32",
-    color: "white",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  brand: {
-    color: "white",
-    textDecoration: "none",
-    fontWeight: "bold",
-    fontSize: "1.2rem",
-  },
-  links: { display: "flex", gap: "16px", alignItems: "center", flexWrap: "wrap" },
-  link: { color: "white", textDecoration: "none" },
-  button: {
-    background: "transparent",
-    border: "1px solid white",
-    color: "white",
-    padding: "4px 12px",
-    cursor: "pointer",
-    borderRadius: "4px",
-  },
-};
