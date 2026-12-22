@@ -9,6 +9,9 @@ from rewards.services import credit_coins
 from waste.models import Declaration
 from .models import Collection, CollectionItem, PickupRequest
 
+# Largest amount the Coins columns can store
+MAX_COINS = Decimal("99999999.99")
+
 
 @transaction.atomic
 def validate_collection(collector, citizen, items, pickup=None, dropoff_point=None):
@@ -43,6 +46,18 @@ def validate_collection(collector, citizen, items, pickup=None, dropoff_point=No
             {"items": f"Declarations {sorted(missing)} are not pending declarations of this citizen."}
         )
 
+    if pickup is not None:
+        outside = set(ids) - set(pickup.declarations.values_list("pk", flat=True))
+        if outside:
+            raise ValidationError({"items": f"Declarations {sorted(outside)} are not part of pickup #{pickup.pk}."})
+
+    # A declaration promised to an accepted pickup can only be validated through that pickup
+    reserved = PickupRequest.objects.filter(
+        declarations__in=ids, status=PickupRequest.Status.ACCEPTED
+    ).exclude(pk=pickup.pk if pickup else None).first()
+    if reserved:
+        raise ValidationError({"items": f"Some of this waste is reserved for pickup #{reserved.pk}."})
+
     collection = Collection.objects.create(
         collector=collector, citizen=citizen, pickup=pickup, dropoff_point=dropoff_point
     )
@@ -57,6 +72,8 @@ def validate_collection(collector, citizen, items, pickup=None, dropoff_point=No
             rejected += 1
             continue
         coins = (qty * decl.material.coins_per_unit).quantize(Decimal("0.01"))
+        if total + coins > MAX_COINS:
+            raise ValidationError({"items": "This quantity is too large. Check what you typed."})
         CollectionItem.objects.create(
             collection=collection, declaration=decl,
             declared_quantity=decl.quantity, verified_quantity=qty, coins=coins,
@@ -81,7 +98,16 @@ def validate_collection(collector, citizen, items, pickup=None, dropoff_point=No
         pickup.completed_at = timezone.now()
         pickup.save(update_fields=["status", "completed_at"])
 
-    msg = f"Collection validated by {collector.username}: +{total} Coins."
+    # Requests still waiting for a collector are closed once nothing is left to pick up
+    for waiting in PickupRequest.objects.select_for_update().filter(
+        citizen=citizen, status=PickupRequest.Status.PENDING
+    ):
+        if not waiting.declarations.filter(status=Declaration.Status.PENDING).exists():
+            waiting.status = PickupRequest.Status.CANCELLED
+            waiting.save(update_fields=["status"])
+
+    msg = f"Collection validated by {collector.username}"
+    msg += f": +{total} Coins." if total > 0 else "."
     if rejected:
         msg += f" {rejected} declaration(s) rejected."
     notify(citizen, "coins", msg, "/wallet")

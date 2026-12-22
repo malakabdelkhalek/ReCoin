@@ -17,6 +17,11 @@ class DeclarationSerializer(serializers.ModelSerializer):
         fields = ["id", "material", "material_name", "quantity", "photo", "status", "created_at"]
         read_only_fields = ["id", "status", "created_at"]
 
+    def validate_quantity(self, value):
+        if value <= 0:
+            raise serializers.ValidationError("The quantity must be greater than 0.")
+        return value
+
     def create(self, validated_data):
         # Attach the logged-in user automatically
         validated_data["user"] = self.context["request"].user

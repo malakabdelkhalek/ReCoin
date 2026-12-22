@@ -19,8 +19,12 @@ class User(AbstractUser):
     is_approved = models.BooleanField(default=False)
 
     def save(self, *args, **kwargs):
+        # A superuser (createsuperuser) is always an approved ReCoin admin
+        if self.is_superuser:
+            self.role = self.Role.ADMIN
+            self.is_approved = True
         # Citizens don't need manual approval
-        if self.role == self.Role.CITIZEN:
+        elif self.role == self.Role.CITIZEN:
             self.is_approved = True
         super().save(*args, **kwargs)
 

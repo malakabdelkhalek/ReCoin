@@ -1,7 +1,7 @@
 from rest_framework import generics, permissions
 from .models import Material, Declaration
 from .serializers import MaterialSerializer, DeclarationSerializer
-from users.permissions import IsApproved
+from users.permissions import CanDeclareWaste
 
 
 class MaterialListView(generics.ListAPIView):
@@ -13,7 +13,7 @@ class MaterialListView(generics.ListAPIView):
 
 class DeclarationListCreateView(generics.ListCreateAPIView):
     serializer_class = DeclarationSerializer
-    permission_classes = [permissions.IsAuthenticated, IsApproved]
+    permission_classes = [CanDeclareWaste]
 
     def get_queryset(self):
         # Users only see their own declarations

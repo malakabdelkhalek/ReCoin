@@ -2,8 +2,10 @@ from rest_framework.permissions import BasePermission
 
 
 class IsAdmin(BasePermission):
+    """Approved admins only: the role alone is not enough."""
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role == "admin"
+        user = request.user
+        return bool(user.is_authenticated and user.is_approved and user.role == "admin")
 
 
 class IsApproved(BasePermission):
@@ -38,3 +40,12 @@ class IsBusiness(_HasRole):
 
 class IsFactory(_HasRole):
     role = "factory"
+
+
+class CanDeclareWaste(BasePermission):
+    """Citizens and businesses produce waste; collectors, factories and admins don't."""
+    message = "Only citizens and businesses can declare waste."
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user.is_authenticated and user.is_approved and user.role in ("citizen", "business"))

@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics, status
@@ -8,6 +9,7 @@ from rest_framework.views import APIView
 from locations.models import DropOffPoint
 from notifications.services import notify
 from rewards.services import citizen_from_qr
+from users.models import User
 from users.permissions import IsApproved, IsCitizen, IsCollector
 from waste.models import Declaration
 from waste.serializers import DeclarationSerializer
@@ -42,6 +44,12 @@ class PickupRequestListCreateView(generics.ListCreateAPIView):
             qs = qs.filter(status=status_filter)
         return qs
 
+    @transaction.atomic
+    def create(self, request, *args, **kwargs):
+        # One request at a time per citizen: a double click can't book the same waste twice
+        User.objects.select_for_update().get(pk=request.user.pk)
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         if self.request.user.role != "citizen":
             raise PermissionDenied("Only citizens can request a pickup.")
@@ -71,9 +79,11 @@ class CancelPickupView(APIView):
     """Citizen cancels their request, or collector releases one they accepted."""
     permission_classes = [IsApproved]
 
+    @transaction.atomic
     def post(self, request, pk):
         try:
-            pickup = PickupRequest.objects.get(pk=pk)
+            # Locked, so a cancel can't overwrite a collection being validated
+            pickup = PickupRequest.objects.select_for_update().get(pk=pk)
         except PickupRequest.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         user = request.user
@@ -155,7 +165,9 @@ class CollectionListCreateView(generics.ListCreateAPIView):
                 raise ValidationError({"pickup": "Pickup not found."})
         dropoff = None
         if data.get("dropoff_point"):
-            dropoff = DropOffPoint.objects.filter(pk=data["dropoff_point"]).first()
+            dropoff = DropOffPoint.objects.filter(pk=data["dropoff_point"], is_active=True).first()
+            if not dropoff:
+                raise ValidationError({"dropoff_point": "Drop-off point not found."})
 
         collection = validate_collection(
             request.user, citizen, data["items"], pickup=pickup, dropoff_point=dropoff

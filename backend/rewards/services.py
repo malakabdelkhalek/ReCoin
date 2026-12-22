@@ -7,7 +7,7 @@ from django.db.models import Sum
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-from notifications.services import notify
+from notifications.services import notify, shorten
 from .models import CoinTransaction, Coupon, Offer
 
 QR_SALT = "recoin-citizen-qr"
@@ -26,7 +26,7 @@ def qr_code_for(user):
 def citizen_from_qr(code):
     """Return the citizen behind a scanned QR code, or raise ValidationError."""
     User = get_user_model()
-    code = (code or "").strip()
+    code = code.strip() if isinstance(code, str) else ""
     if code.startswith("RECOIN:"):
         code = code[len("RECOIN:"):]
     try:
@@ -48,7 +48,7 @@ def credit_coins(user, amount, description, collection=None):
         user=user,
         amount=amount,
         reason=CoinTransaction.Reason.COLLECTION,
-        description=description,
+        description=shorten(description),
         collection=collection,
     )
 
@@ -66,7 +66,7 @@ def redeem_offer(citizen, offer_id):
     except Offer.DoesNotExist:
         raise ValidationError({"detail": "Offer not found."})
 
-    if not offer.is_active:
+    if not offer.is_active or not offer.business.is_approved:
         raise ValidationError({"detail": "This offer is no longer active."})
     if offer.valid_until and offer.valid_until < timezone.localdate():
         raise ValidationError({"detail": "This offer has expired."})
@@ -84,7 +84,7 @@ def redeem_offer(citizen, offer_id):
         user=citizen,
         amount=-offer.coin_cost,
         reason=CoinTransaction.Reason.REDEMPTION,
-        description=f"Coupon {coupon.code} — {offer.title}",
+        description=shorten(f"Coupon {coupon.code} — {offer.title}"),
         coupon=coupon,
     )
     if offer.stock is not None:
@@ -102,9 +102,10 @@ def redeem_offer(citizen, offer_id):
 @transaction.atomic
 def use_coupon(business, code):
     """Business marks a coupon as used when the citizen presents it."""
+    code = code.strip().upper() if isinstance(code, str) else ""
     try:
         coupon = Coupon.objects.select_for_update().select_related("offer", "citizen").get(
-            code=code.strip().upper()
+            code=code
         )
     except Coupon.DoesNotExist:
         raise ValidationError({"detail": "Coupon not found."})

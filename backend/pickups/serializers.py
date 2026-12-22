@@ -9,14 +9,16 @@ from .models import Collection, CollectionItem, PickupRequest
 
 class PickupRequestSerializer(serializers.ModelSerializer):
     citizen_name = serializers.CharField(source="citizen.username", read_only=True)
-    citizen_phone = serializers.CharField(source="citizen.phone", read_only=True)
+    citizen_phone = serializers.SerializerMethodField()
     collector_name = serializers.CharField(source="collector.username", read_only=True, default=None)
     declaration_details = DeclarationSerializer(source="declarations", many=True, read_only=True)
     declarations = serializers.PrimaryKeyRelatedField(
         many=True, queryset=Declaration.objects.all(), write_only=True
     )
-    latitude = serializers.FloatField(write_only=True, required=False, allow_null=True)
-    longitude = serializers.FloatField(write_only=True, required=False, allow_null=True)
+    latitude = serializers.FloatField(
+        write_only=True, required=False, allow_null=True, min_value=-90, max_value=90)
+    longitude = serializers.FloatField(
+        write_only=True, required=False, allow_null=True, min_value=-180, max_value=180)
     lat = serializers.SerializerMethodField()
     lng = serializers.SerializerMethodField()
 
@@ -29,6 +31,19 @@ class PickupRequestSerializer(serializers.ModelSerializer):
             "created_at", "accepted_at", "completed_at",
         ]
         read_only_fields = ["id", "status", "created_at", "accepted_at", "completed_at"]
+
+    def get_citizen_phone(self, obj):
+        """The phone number is only shared with the collector who accepted the pickup."""
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if user and (user.pk in (obj.citizen_id, obj.collector_id) or user.role == "admin"):
+            return obj.citizen.phone
+        return ""
+
+    def validate(self, attrs):
+        if (attrs.get("latitude") is None) != (attrs.get("longitude") is None):
+            raise serializers.ValidationError({"location": "Send both latitude and longitude, or neither."})
+        return attrs
 
     def get_lat(self, obj):
         return obj.location.y if obj.location else None
