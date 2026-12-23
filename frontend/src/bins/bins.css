@@ -34,3 +34,32 @@
   .bin strong { padding: 0 4px; font-size: 0.8rem; }
   .bin small { font-size: 0.72rem; }
 }
+
+/* ---------- faces ---------- */
+/* .face is one front panel wide. In 3D its place comes from binScene, on pictures from the lines below. */
+.face { position: absolute; left: 0; top: 0; width: var(--panel, 40px); height: 0; font-style: normal; pointer-events: none; transform-origin: 0 0; }
+.bins-flat .bin { position: relative; container-type: inline-size; }
+.bins-flat .face { --panel: 40cqw; left: 22cqw; top: 91cqw; transform: skewY(3deg); }
+.eye { position: absolute; width: 47%; aspect-ratio: 1; top: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 36% 28%, #fff 0 34%, #e8edf1 62%, #aab6c0 100%); box-shadow: 0 0.06em 0.1em rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(0, 0, 0, 0.28); transition: transform 0.18s; }
+.eye:nth-child(1) { left: 1%; }
+.eye:nth-child(2) { right: 1%; }
+.pupil { position: absolute; left: 22%; top: 22%; width: 56%; height: 56%; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 13%, transparent 15%), radial-gradient(circle at 66% 70%, rgba(255, 255, 255, 0.55) 0 7%, transparent 9%), radial-gradient(circle, #07090a 0 46%, #4a2c14 50%, #7d4e25 78%, #2c1a0c 100%); }
+.lid { position: absolute; left: -6%; width: 112%; height: 106%; background: var(--bin); }
+.lid-top { bottom: 100%; border-bottom: 1.5px solid rgba(0, 0, 0, 0.4); animation: blink 5.6s var(--blink, 0s) infinite; }
+.lid-bottom { top: 100%; border-radius: 50% 50% 0 0 / 42% 42% 0 0; border-top: 1.5px solid rgba(0, 0, 0, 0.4); }
+.mouth { position: absolute; left: 24%; width: 52%; top: calc(var(--panel, 40px) * 0.5); overflow: visible; }
+.cheek { position: absolute; top: calc(var(--panel, 40px) * 0.44); width: 22%; aspect-ratio: 1.5; border-radius: 50%; background: #ff8d84; filter: blur(2px); opacity: 0; transition: opacity 0.3s; }
+.cheek:nth-of-type(3) { left: -2%; }
+.cheek:nth-of-type(4) { right: -2%; }
+.face[data-mood="curious"] .eye { transform: scale(1.12); }
+.face[data-mood="happy"] .cheek, .face[data-mood="yum"] .cheek { opacity: 0.8; }
+/* Laughs with its eyes, then keeps smiling and looks at you again */
+.face[data-mood="happy"] .lid-bottom { animation: laugh 2s both; }
+.face[data-mood="happy"] .mouth { animation: grin 0.5s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.face[data-mood="yum"] .lid-bottom { top: 44%; }
+.face[data-mood="yum"] .mouth { transform-origin: 50% 20%; animation: chew 0.42s 5 alternate ease-in-out; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: translateY(97%); } }
+@keyframes laugh { 0% { top: 100%; } 12%, 62% { top: 42%; } 80%, 100% { top: 84%; } }
+@keyframes grin { from { transform: scale(0.4); } to { transform: none; } }
+@keyframes chew { from { transform: scale(1, 0.45); } to { transform: scale(0.86, 1.1); } }
+@media (prefers-reduced-motion: reduce) { .face[data-mood="happy"] .lid-bottom { top: 44%; } }

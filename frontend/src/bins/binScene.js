@@ -3,6 +3,7 @@
  *
  * createBinScene(canvas, materials, { still, onLayout }) returns a promise of
  *   { select(index | null), toss(), close(index), hover(index | null), resize, dispose }
+ * onFace(faces) gives, at each drawing, the place and the size of the face of each bin: { x, y, size }, in pixels.
  * onLayout(boxes) gives the place of each bin in the canvas, in pixels, so that a real button can lie over it.
  * It draws only while something moves.
  */
@@ -32,7 +33,7 @@ function drawing(size, draw) {
   return t;
 }
 
-export async function createBinScene(canvas, materials, { still = false, onLayout } = {}) {
+export async function createBinScene(canvas, materials, { still = false, onLayout, onFace } = {}) {
   const renderer = createRenderer(canvas); // first: no need to download the models if it fails
   const models = await loadModels();
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -62,6 +63,14 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
   const logoShape = new THREE.PlaneGeometry(0.2, 0.2), shadeShape = new THREE.PlaneGeometry(1, 1);
   const own = [logoMaterial, shadeMaterial, logoShape, shadeShape, logo, shade]; // freed at the end; the models are shared
 
+  // Depth of the front of a bin at one height
+  const ray = new THREE.Raycaster();
+  const frontOf = (body, y) => {
+    body.updateMatrixWorld(true);
+    ray.set(new THREE.Vector3(0, y, 3), new THREE.Vector3(0, 0, -1));
+    return ray.intersectObject(body, true)[0]?.point.z ?? 0.21;
+  };
+
   const bins = materials.map((m) => {
     const { color, model } = look(m.name);
     const place = new THREE.Group(), body = models.getObjectByName("Bin").clone(true);
@@ -69,8 +78,9 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
     paint.color.set(color);
     own.push(paint);
     body.traverse((o) => { if (o.isMesh && o.material.name === "BinBody") o.material = paint; });
-    const front = new THREE.Mesh(logoShape, logoMaterial);
-    front.position.set(0, 0.63, 0.2405);
+    const front = new THREE.Mesh(logoShape, logoMaterial); // on the lower half: the face is above it
+    front.scale.setScalar(0.72);
+    front.position.set(0, 0.27, frontOf(body, 0.27) + 0.003);
     front.rotation.x = 0.066;
     body.add(front);
     body.rotation.y = -TURN;
@@ -86,6 +96,7 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
     };
   });
 
+  const v = new THREE.Vector3();
   let chosen = null, hovered = null, frame = 0, last = 0, time = 0, columns = 1;
 
   const goalOf = (i) => (i === chosen ? OPEN : i === hovered ? AJAR : 0);
@@ -134,6 +145,11 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
       b.body.scale.multiplyScalar(1 + b.forward * 0.06);
     });
     renderer.render(scene, camera);
+    onFace?.(bins.map((b) => {
+      const at = (x) => { v.set(x, 0.71, 0.25); b.body.localToWorld(v).project(camera); return [((v.x + 1) / 2) * canvas.clientWidth, ((1 - v.y) / 2) * canvas.clientHeight]; };
+      const [x1, y1] = at(-0.2), [x2, y2] = at(0.2);
+      return { x: x1, y: y1, size: x2 - x1, slope: Math.atan2(y2 - y1, x2 - x1) };
+    }));
   }
 
   function tick(now) {
@@ -155,7 +171,6 @@ export async function createBinScene(canvas, materials, { still = false, onLayou
     } else if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
   }
 
-  const v = new THREE.Vector3();
   const api = {
     select(i) {
       chosen = i;

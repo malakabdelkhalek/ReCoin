@@ -39,36 +39,38 @@
 .end h2 { max-width: 8em; }
 
 /* ---------- the things that become a Coin ---------- */
-.story { height: 360vh; background: #fff; }
+.story { height: 360vh; background: #d9cfbf url("../../public/media/paper.webp") 0 0 / 620px; }
 .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.story-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .story-panel { position: absolute; inset-inline-start: max(20px, 2.6vw); top: 50%; width: min(44vw, 560px); transform: translateY(-50%); }
 .landing .story-panel h2 { font-size: clamp(2.8rem, 6.4vw, 5.8rem); }
 .story-panel p { margin: 20px 0 0; max-width: 34ch; font-size: 1.25rem; }
 
-/* Without 3D */
+/* The can that goes down the page with the visitor */
+.journey { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
+
+/* The same can, not moving */
 .still-story { position: absolute; inset-inline-end: 0; top: 50%; width: 56%; height: 90%; object-fit: contain; transform: translateY(-50%); opacity: 0; transition: opacity 0.6s; }
 .still-story[data-on="true"] { opacity: 1; }
 @media (max-width: 860px) { .still-story { width: 100%; height: 56%; top: 32%; } }
 
 /* ---------- who uses it ---------- */
-.roles { display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; }
-.roles > div { display: flex; flex-direction: column; padding: 32px max(20px, 2.6vw) 40px; border-inline-start: 1px solid var(--line); }
+.roles { display: grid; grid-template-columns: repeat(4, 1fr); }
+.roles > div { display: flex; flex-direction: column; padding: 32px max(20px, 2.6vw) 40px; border-inline-start: 1px solid rgba(0, 0, 0, 0.16); }
 .roles > div:first-child { border: 0; }
 .roles h3 { margin: 0 0 8px; font-weight: 580; }
 .roles p { margin: 0 0 20px; color: var(--ink-soft); }
 .roles a { margin-top: auto; color: var(--ink); font-weight: 600; }
 
-.site-footer { padding: 28px max(20px, 2.6vw); background: #fff; font-size: 0.95rem; color: var(--ink-soft); }
+.site-footer { padding: 28px max(20px, 2.6vw); font-size: 0.95rem; color: var(--ink-soft); }
 .site-footer p { margin: 0 0 6px; }
 .site-footer a { color: inherit; }
 .site-footer button { padding: 10px 0; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 /* ---------- introduction ---------- */
-.intro { position: fixed; inset: 0; z-index: 2000; background: #fff; overflow: hidden; outline: 0; transition: opacity 0.6s; }
+.intro { position: fixed; inset: 0; z-index: 2000; background: var(--paper); overflow: hidden; outline: 0; transition: opacity 0.6s; }
 .intro[data-leaving="true"] { opacity: 0; }
-.intro-canvas, .intro-photo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
-.intro-canvas[data-on="true"], .intro-photo[data-on="true"] { opacity: 1; }
+.intro-photo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
+.intro-photo[data-on="true"] { opacity: 1; }
 .intro-photo { background-size: cover; background-position: center; }
 .intro-photo[data-on="true"] { animation: drift 5s linear both; }
 .intro-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(0, 0, 0, 0.7)); }
@@ -105,6 +107,5 @@
 /* Less motion: one still picture, and the three texts simply follow each other */
 .story-still { height: auto; }
 .story-still .story-stage { position: relative; height: auto; padding: 96px max(20px, 2.6vw); }
-.story-still .story-canvas { height: 100vh; }
 .story-still .story-panel { position: static; transform: none; margin-bottom: 72px; }
 @media (max-width: 860px) { .story-still .story-stage { padding-top: 62vh; } }

@@ -5,7 +5,6 @@ import { homeFor } from "./utils/home";
 import PrivateRoute from "./components/PrivateRoute";
 import Navbar from "./components/Navbar";
 import { LanguageProvider } from "./i18n/LanguageContext";
-import CursorFlake from "./components/CursorFlake";
 import Landing from "./landing/Landing";
 import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
@@ -54,7 +53,6 @@ export default function App() {
     <LanguageProvider>
     <BrowserRouter>
       <AuthProvider>
-        <CursorFlake />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />

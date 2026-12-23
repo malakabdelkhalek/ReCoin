@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
 import Hero from "./Hero";
 import Intro from "./Intro";
+import Journey from "./Journey";
 import { PHOTOS, background } from "./media";
 import RecycleStory from "./RecycleStory";
 import "./landing.css";
@@ -11,7 +12,7 @@ const SEEN = "intro_seen";
 const FACT_SOURCE = "https://kapitalis.com/tunisie/2026/06/05/tunisie-13-000-metres-cubes-de-dechets-ramasses-sur-les-plages/";
 
 export default function Landing() {
-  const { t, box } = useLanguage();
+  const { t, box, rtl } = useLanguage();
   // Plays by itself on the first visit only, and never for people who asked for less motion
   const [intro, setIntro] = useState(() =>
     !localStorage.getItem(SEEN) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
@@ -67,6 +68,7 @@ export default function Landing() {
         </p>
         <button type="button" onClick={replay}>{t.intro.again}</button>
       </footer>
+      <Journey mirror={rtl} />
     </main>
   );
 }

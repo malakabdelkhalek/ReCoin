@@ -1,8 +1,10 @@
-const picture = (name) => `${process.env.PUBLIC_URL}/models/still/${name}.webp`;
+import { frameUrl } from "./journeyFrames";
 
-// The box, the flakes and the Coin as pictures, for devices that can't draw in 3D. step: 0, 1 or 2
+const STEPS = [["a", 0], ["c", 16], ["e", 1]];
+
+// The can, crushed, then a Coin. step: 0, 1 or 2. For the introduction, and for people who asked for less motion
 export default function StillStory({ step }) {
-  return ["box", "flakes", "coin"].map((name, i) => (
-    <img key={name} className="still-story" src={picture(name)} alt="" data-on={i === step} />
+  return STEPS.map(([part, n], i) => (
+    <img key={part} className="still-story" src={frameUrl(part, n)} alt="" data-on={i === step} />
   ));
 }

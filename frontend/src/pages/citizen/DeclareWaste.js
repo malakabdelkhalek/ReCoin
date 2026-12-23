@@ -72,7 +72,7 @@ export default function DeclareWaste() {
     <div className="declare" {...box}>
       <h2>{d.title}</h2>
       <p style={ui.muted}>{d.help}</p>
-      {materials.length > 0 && <BinPicker ref={bins} materials={materials} value={material?.id ?? null} onChange={choose} />}
+      {materials.length > 0 && <BinPicker ref={bins} materials={materials} value={material?.id ?? null} onChange={choose} fed={sent?.material} />}
 
       <div className="declare-form" aria-live="polite">
         {sent && <p style={{ ...ui.success, textAlign: "center" }}>{fill(d.sent, { what: materialName(sent.material_name, t) })}</p>}
