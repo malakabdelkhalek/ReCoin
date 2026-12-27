@@ -293,6 +293,10 @@ export const APP = {
 
   // ---------- sprint 4: impact, forecasts, route, alerts ----------
   "Recycling impact": ["Impact du recyclage", "شنوّة عملنا بالرسكلة"],
+  "{kg} recycled": ["{kg} recyclés", "{kg} ترسكلو"],
+  "That is about {co2} of CO₂ avoided, by our estimate. Collectors checked {n} items.": ["Soit environ {co2} de CO₂ évités, d'après notre estimation. Les collecteurs ont vérifié {n} éléments.", "يعني تقريبا {co2} CO₂ تفاديناه، حسب تقديرنا. اللمّامة ثبّتو في {n} حاجة."],
+  "{name} comes first, with {n}% of the total.": ["{name} arrive en tête, avec {n} % du total.", "{name} في الأوّل، بـ {n}% من الجملة."],
+  "Best month: {month}, with {kg}.": ["Meilleur mois : {month}, avec {kg}.", "أحسن شهر: {month}، بـ {kg}."],
   "Updated {date}": ["Mis à jour le {date}", "تحدّث نهار {date}"],
   "Not calculated yet.": ["Pas encore calculé.", "مازال ما تحسبش."],
   "Update now": ["Mettre à jour", "حدّث توّا"],

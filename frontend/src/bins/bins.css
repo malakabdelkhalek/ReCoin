@@ -55,8 +55,8 @@
 /* ---------- faces ---------- */
 /* .face is one front panel wide. In 3D its place comes from binScene, on pictures from the lines below. */
 .face { position: absolute; left: 0; top: 0; width: var(--panel, 40px); height: 0; font-style: normal; pointer-events: none; transform-origin: 0 0; }
-.bins-flat .bin { position: relative; container-type: inline-size; }
-.bins-flat .face { --panel: 40cqw; left: 22cqw; top: 91cqw; transform: skewY(3deg); }
+.bins-flat .bin, .impact-bin { position: relative; container-type: inline-size; }
+.bins-flat .face, .impact-bin .face { --panel: 40cqw; left: 22cqw; top: 91cqw; transform: skewY(3deg); }
 .eye { position: absolute; width: 47%; aspect-ratio: 1; top: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 36% 28%, #fff 0 34%, #e8edf1 62%, #aab6c0 100%); box-shadow: 0 0.06em 0.1em rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(0, 0, 0, 0.28); transition: transform 0.18s; }
 .eye:nth-child(1) { left: 1%; }
 .eye:nth-child(2) { right: 1%; }
