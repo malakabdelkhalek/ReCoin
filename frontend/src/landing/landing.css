@@ -1,36 +1,5 @@
-/* ---------- full-screen photos ---------- */
-.landing h1, .landing h2 { margin: 0; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
-.landing h2 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); }
-.shot {
-  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
-  min-height: 88vh; padding: 40px max(20px, 2.6vw);
-  background-color: #d9dcde; background-size: cover; background-position: center;
-}
-.shot > * { position: relative; }
-.hero, .fact { color: #fff; }
-.hero::before, .fact::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.35), transparent 22%, transparent 40%, rgba(0, 0, 0, 0.72)); }
-.fact::before { background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.8)); }
-.hero { min-height: 100vh; min-height: 100svh; padding-top: 96px; }
-.landing .hero h2 { max-width: 9.5em; font-size: clamp(2.9rem, 6.6vw, 6rem); }
-.hero-photo { position: absolute !important; inset: 0; z-index: -2; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
-.hero-photo[data-on="true"] { opacity: 1; }
-.hero { isolation: isolate; }
-.hero::before { z-index: -1; }
-.hero-words { min-width: 0; }
-.hero-tabs { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 26px; }
-.hero-tabs button { padding: 8px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: inherit; cursor: pointer; }
-.hero-tabs button[aria-pressed="true"] { border-color: #fff; font-weight: 640; }
-.hero-calc { flex: none; width: 310px; padding: 18px 20px; border-radius: 6px; background: #fff; color: var(--ink); }
-.hero-calc > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.hero-calc > div + div { margin-top: 14px; align-items: baseline; }
-.hero-calc .btn { display: block; text-align: center; }
-.hero-calc > div + .btn { margin-top: 16px; }
-.hero-calc strong { font-size: 2.4rem; font-weight: 520; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.hero-calc small { color: var(--ink-soft); white-space: nowrap; }
-.stepper output { min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
-.fact h2 { max-width: 13em; }
-.fact p { flex: none; margin: 0; }
-.fact a { color: inherit; }
+.landing { background: #f3f8fb; }
+.landing h1, .landing h2 { margin: 0; }
 
 /* ---------- the street that gets clean ---------- */
 .street { height: 1020vh; height: 1020svh; }
@@ -64,30 +33,53 @@
   .landing[lang="ar-TN"] .street-words h2 { font-size: 7.6vh; }
 }
 
-/* ---------- who uses it ---------- */
-.roles { display: grid; grid-template-columns: repeat(4, 1fr); }
-.roles > div { display: flex; flex-direction: column; padding: 32px max(20px, 2.6vw) 40px; border-inline-start: 1px solid rgba(0, 0, 0, 0.16); }
-.roles > div:first-child { border: 0; }
-.roles h3 { margin: 0 0 8px; font-weight: 580; }
-.roles p { margin: 0 0 20px; color: var(--ink-soft); }
-.roles a { margin-top: auto; color: var(--ink); font-weight: 600; }
+/* ---------- what each thing is worth: it stands in the street, next to the bins ---------- */
+.calc { position: relative; display: flex; align-items: center; justify-content: flex-end; min-height: 100vh; min-height: 100svh; padding: 40px max(20px, 4vw); overflow: hidden; background: #b9cddd; }
+.landing[dir="rtl"] .calc { justify-content: flex-start; } /* the card stays on the right, so that the bins can be seen */
+.calc-pictures, .calc-pictures div { position: absolute; inset: 0; }
+.calc-pictures div { background-size: cover; background-position: 42% 100%; opacity: 0; transition: opacity 0.7s; }
+.calc-pictures div[data-on="true"] { opacity: 1; }
+.calc-card { position: relative; width: min(450px, 100%); padding: 32px; border-radius: 20px; background: #fff; }
+.landing .calc-card h2 { min-height: 2.1em; font-size: 2.6rem; font-weight: 680; line-height: 1.03; letter-spacing: -0.04em; }
+.calc-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 24px; }
+.calc-tabs button { padding: 9px 14px; border: 0; border-radius: 9px; background: #e6eff5; cursor: pointer; }
+.calc-tabs button[aria-pressed="true"] { background: #1d62b3; color: #fff; font-weight: 620; }
+.calc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.calc-card strong { font-size: 2.6rem; font-weight: 620; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.calc-card small { color: var(--ink-soft); white-space: nowrap; }
+.calc-card .btn { display: block; margin-top: 20px; text-align: center; }
+.stepper output { min-width: 2.2em; text-align: center; font-variant-numeric: tabular-nums; }
 
-.site-footer { padding: 28px max(20px, 2.6vw); font-size: 0.95rem; color: var(--ink-soft); }
-.site-footer p { margin: 0 0 6px; }
-.site-footer a { color: inherit; }
-.site-footer button { padding: 10px 0; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
+/* ---------- the beach ---------- */
+.fact { min-height: 100vh; min-height: 100svh; padding: 72px max(20px, 4vw); background: #8fb3d0 50% 100% / cover no-repeat; }
+.landing .fact h2 { max-width: 15em; font-size: clamp(2.3rem, min(5vw, 9vh), 5rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.042em; }
+.fact p { margin: 16px 0 0; font-size: 1.1rem; font-weight: 520; }
+.fact a { color: inherit; }
+
+/* ---------- who uses it ---------- */
+.roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding: 64px max(20px, 4vw) 48px; }
+.roles > div { display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; background: #fff; }
+.roles img { display: block; width: 100%; height: auto; }
+.roles h3 { margin: 20px 20px 6px; font-size: 1.4rem; }
+.roles p { margin: 0 20px 18px; color: var(--ink-soft); }
+.roles a { margin: auto 20px 22px; color: #1a56a0; font-weight: 640; }
+
+.site-footer { padding: 0 max(20px, 4vw) 32px; font-size: 0.95rem; color: var(--ink-soft); }
+.site-footer p { margin: 0; }
 
 /* Tunisian: Arabic letters are joined, so they must not be squeezed together */
-[lang="ar-TN"] h1, [lang="ar-TN"] h2 { letter-spacing: 0; line-height: 1.3; }
-.landing[lang="ar-TN"] .hero h2 { font-size: clamp(2.4rem, 5.6vw, 5rem); }
+.landing[lang="ar-TN"] :is(.calc-card, .fact) h2 { letter-spacing: 0; line-height: 1.3; }
+.landing[lang="ar-TN"] .calc-card h2 { min-height: 2.6em; font-size: 2rem; }
+.landing[lang="ar-TN"] .fact h2 { font-size: clamp(1.9rem, min(4.2vw, 7vh), 4rem); }
 
-@media (max-width: 860px) {
-  .shot { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 22px; padding-bottom: 28px; }
-  .hero-words { width: 100%; }
-  .hero-tabs { flex-wrap: nowrap; gap: 20px; margin: 14px -20px 0; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
-  .hero-tabs button { white-space: nowrap; }
-  .hero-photo { background-position: 46% center; }
-  .hero-calc { width: 100%; max-width: 360px; }
-  .roles { grid-template-columns: 1fr; }
-  .roles > div { border: 0; border-top: 1px solid var(--line); padding-block: 24px; }
+@media (max-width: 1100px) { .roles { grid-template-columns: 1fr 1fr; } }
+/* Narrow windows: the picture on top, the card on its lower edge */
+@media (max-aspect-ratio: 11/10), (max-width: 760px) {
+  .calc, .landing[dir="rtl"] .calc { flex-direction: column; justify-content: flex-start; align-items: center; min-height: 0; padding: 0 16px 40px; background: #8b8f95; }
+  .calc-pictures { position: relative; inset: auto; flex: none; align-self: stretch; height: 52vh; height: 52svh; margin: 0 -16px -28px; }
+  .calc-pictures div { background-position: 48% 100%; }
+  .calc-card { width: min(640px, 100%); padding: 24px 20px; }
+  .landing .calc-card h2 { font-size: 2.1rem; }
+  .fact { background-size: auto 62%; }
 }
+@media (max-width: 600px) { .roles { grid-template-columns: 1fr; gap: 16px; padding-block: 40px 32px; } }

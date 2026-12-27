@@ -1,4 +1,4 @@
-// The recycling categories: bin colour, 3D object (node of public/models/recoin.glb) and photo of each one.
+// The recycling categories: bin colour and 3D object (node of public/models/recoin.glb) of each one.
 // Materials come from the database; "match" finds the category from the name typed by the admin.
 // A material that matches nothing gets a dark grey bin and still works.
 export const CATEGORIES = {

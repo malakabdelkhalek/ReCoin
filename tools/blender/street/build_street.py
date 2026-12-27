@@ -4,6 +4,9 @@ The street of the home page (frontend/public/models/street), rendered with Blend
   python build_signs.py                        the signs of the shops, as pictures (needs playwright and Chrome)
   python build_street.py wide 2400 22 <0-4>    the five steps: 0 is the mess, 4 is the clean street
   python build_street.py truck 1920 40 <0-2>   the truck alone, with cans, clothes or boxes
+  python build_street.py calc 2400 22 4 <0-6>  one material on the pavement: plastic, aluminium, glass, cardboard, textile, oil, electronics
+  python build_street.py beach 2400 22 4       the beach full of bottles
+  python build_street.py r0 900 30 4           the pictures of the four roles: r0, r1, r2, r3
   python pack.py                               makes the WebP files of the site
 
 Needs the Python package "bpy". In metres. x: along the street, y: away from the camera, z: up.
@@ -99,6 +102,12 @@ def window(cx,z0,w,h,cage=True):
 def dish(x,y,z,s=.42,a=.5):
     o=lathe([(.001,0),(s*.35,.02*s),(s*.7,.12*s),(s,.28*s),(s*.99,.31*s),(s*.68,.15*s),(.02,.03*s)],rust,(x,y,z+.7),24,(1.05,0,a)); cyl((x,y+.05,z),(x,y+.05,z+.7),.03,steel); d=Matrix.Rotation(a,3,'Z')@Vector((0,-.55*s*1.4,.32*s)); cyl((x,y,z+.62),(x+d.x,y+d.y,z+.72+d.z),.012,steel)
 def bottle(x,y,z,s,m=glassg,cap=gold,rot=(0,0,0)): lathe([(.10,0),(.125,.02),(.13,.06),(.13,.50),(.115,.60),(.055,.74),(.045,.80),(.045,.95),(.056,.955),(.056,1.0),(.05,1.02)],[m,cap,wht],(x,y,z),24,rot,s,[0,0,0,0,0,0,0,1,1,1]); lathe([(.1312,.16),(.1318,.17),(.1318,.40),(.1312,.41)],wht,(x,y,z),24,rot,s)
+petc=mat("petc",(170,216,238),.08,var=0,trans=.72)
+def water(x,y,z,s,cap,rot=(0,0,0)): # plastic water bottle: ribs, round shoulders, short neck, wide cap
+    P=[(.12,0),(.15,.02),(.158,.05)]
+    for i in range(5): P+=[(.158,.07+i*.05),(.145,.095+i*.05)]
+    P+=[(.158,.33),(.158,.56)]+[(.158,.60),(.15,.67),(.125,.74),(.09,.80),(.062,.835),(.055,.86),(.055,.875)]; n=len(P)-1; Q=P+[(.075,.876),(.075,.955),(.068,.965)]
+    lathe(Q,[petc,cap],(x,y,z),32,rot,s,[0]*n+[1]*3); lathe([(.1585,.345),(.1605,.35),(.1605,.545),(.1585,.55)],[bblue if cap!=bblue else wht],(x,y,z),32,rot,s)
 def coin(x,y,z,r,rz=0): 
     o=lathe([(r*.8,-.05*r),(r*.84,-.085*r),(r,-.08*r),(r,.08*r),(r*.84,.085*r),(r*.8,.05*r)],gold,(x,y,z+r),56,(pi/2-.12,0,rz)); k=r/.56*.0345
     c=bpy.data.curves.new("R","CURVE"); c.dimensions="3D"; c.bevel_depth=.05*r/.56; arc=[(16.7+3.7*math.sin(a),13.9-3.7*math.cos(a)) for a in [pi*i/14 for i in range(15)]]
@@ -193,7 +202,7 @@ def binn(x,m,look=.02,smile=1 if ST>1 else -1 if ST==0 else 0):
     line([(x+.14*math.cos(t),f(.74)-.012,(.78 if smile>0 else .68 if smile<0 else .74)+.12*smile*math.sin(t)) for t in [pi+pi*k/12 for k in range(13)]],.018,ink)
 for x,m in((-6.0,green),(-4.95,bblue),(-3.9,yel)): binn(x,m)
 # far city behind the garden
-for i,(x0,x1,h) in enumerate([(-9,-5.6,5.6),(-5.7,-3.4,4.9),(-3.3,-.6,5.9),(-.7,2,4.8)]):
+for i,(x0,x1,h) in enumerate([] if VIEW=='calc' else [(-9,-5.6,5.6),(-5.7,-3.4,4.9),(-3.3,-.6,5.9),(-.7,2,4.8)]):
     y=11+i%2*2; box(x0,x1,y,y+3,0,h,far); [box(x,x+.5,y-.02,y+.05,z,z+.8,teal if (j+k)%2 else dark) for j,x in enumerate([x0+.5+q*1.1 for q in range(int((x1-x0-.6)/1.1))]) for k,z in enumerate((2.9,)) if z+1<h]; dish(x0+.8,y+.5,h,.5,.3+i*.2); dish(x1-.6,y+.9,h,.4,.8)
 box(-2.6,-1.5,15,16.1,0,9.2,far); box(-2.75,-1.35,14.85,16.25,9.2,9.4,far); box(-2.35,-1.75,15.3,15.9,9.4,10.5,far); lathe([(.36,0),(.38,.1),(.3,.32),(.12,.5),(.02,.62),(.02,.9)],green,(-2.05,15.6,10.5),24)
 # palm
@@ -225,7 +234,7 @@ def truck(x,y):
         return
     for i,(bx,bz,sx,sz,m) in enumerate([(.12,.8,.78,.72,card),(.95,.8,.78,.7,card),(1.76,.8,.72,.72,card),(.2,1.54,.8,.62,card),(1.1,1.54,.85,.55,card)]): box(x+bx,x+bx+sx,y-.8,y+.7,bz,bz+sz,m,.03,(0,r.uniform(-.03,.03),r.uniform(-.04,.04))); [box(x+bx+sx*k,x+bx+sx*k+.03,y-.83,y+.72,bz-.0,bz+sz+.01,bblue) for k in(.28,.7)]
     for i in range(16): bottle(x+1.95+r.uniform(-.1,.45),y+r.uniform(-.7,.5),1.5+r.uniform(0,.35),.42,r.choice([pet,glassg,pet]),bblue,(r.uniform(-1.6,1.6),r.uniform(-1.6,1.6),r.random()*6))
-if VIEW=='truck': before=set(bpy.data.objects); truck(-3.0,-4.35); TR=set(bpy.data.objects)-before
+if VIEW in('truck','r1'): before=set(bpy.data.objects); truck(-3.0,-4.35) if VIEW=='truck' else globals().update(ST=2) or truck(-3.0,-4.35) or globals().update(ST=4); TR=set(bpy.data.objects)-before
 # ---- 4. the drop-off point
 O=(2.0,6.0,.15,3.0); wall(1.0,7,0,5.7,[O],white); parapet(1.0,7,5.7,white); box(1.0,1.3,.3,5,0,5.7,white); box(6.7,7,.3,5,0,5.7,white); box(1.35,6.65,.3,4.98,5.5,5.68,white); box(1.2,6.8,3.4,3.5,0,3.4,cream); box(1.2,6.8,.3,3.5,3.2,3.3,warm); box(1.9,2,.3,3.5,0,3.3,cream); box(6,6.1,.3,3.5,0,3.3,cream)
 
@@ -321,6 +330,52 @@ if VIEW=='truck': # the truck alone, with its shadow on the road
     for o in list(bpy.data.objects):
         if o not in TR and o.name!='sun': bpy.data.objects.remove(o)
     o=box(-40,40,-9,-2.6,-.2,0,road); o.is_shadow_catcher=True; S.render.film_transparent=True; sl.energy=5; n["Background"].inputs[1].default_value=.9
+KIND=int(sys.argv[5]) if len(sys.argv)>5 else 0
+def big(objs,k,at): # makes a group larger, around the ground under it
+    for o in objs: o.location=Vector(at)+(o.location-Vector(at))*k; o.scale=o.scale*k
+if VIEW=="calc":
+    for o in list(bpy.data.objects):
+        if o.type=="CURVE" and o.data.bevel_depth<.015 and max(p.co.z for sp in o.data.splines for p in sp.points)>4.8: bpy.data.objects.remove(o) # wires
+    x,y,z=-1.5,-1.5,.15; old=set(bpy.data.objects); q=random.Random(4)
+    if KIND==0: [water(x+a,y+b,z,h,c) for a,b,h,c in((-.46,.1,1.05,bblue),(-.05,-.05,1.25,red),(.38,.12,1.0,wht))]; water(x+.45,y-.42,z+.14,.9,bblue,(pi/2,0,1.25))
+    if KIND==1: [can((x+a,y+b,z+c),e,k,sq,i) for i,(a,b,c,e,k,sq) in enumerate([(-.5,0,.29,(0,0,1),1,0),(0,.12,.29,(0,0,2),0,0),(.48,0,.29,(0,0,.4),3,.25),(-.24,.06,.87,(0,0,.6),2,0),(.26,.06,.87,(0,.04,2.6),5,.3),(.72,-.5,.19,(pi/2,0,.8),4,.9),(-.62,-.55,.19,(pi/2,0,2.2),0,.7)])]
+    if KIND==2: [bottle(x+a,y+b,z,h,m,c) for a,b,h,m,c in((-.45,.05,1.15,glassg,wht),(-.1,-.15,.9,glassc,wht),(.25,.08,1.1,glassg,red))]; lathe([(.16,0),(.18,.03),(.18,.42),(.13,.5),(.13,.56)],glassc,(x+.62,y-.1,z),28)
+    if KIND==3: [box(x+a-w,x+a+w,y+b-.3,y+b+.3,z+c,z+c+h,card,.015,(0,0,t)) for a,b,c,w,h,t in((-.42,0,0,.42,.5,.06),(.42,.05,0,.38,.42,-.08),(-.3,.02,.51,.36,.36,-.1),(.4,.04,.43,.3,.32,.12),(-.05,.05,.88,.26,.24,.2))]; box(x+.75,x+1.35,y-.75,y-.35,z,z+.09,card,.01,(0,0,.3))
+    if KIND==4: heap(x,y,.85,.5,.72,z,40,36)
+    if KIND==5:
+        oil=mat("oil2",(250,214,70),.05,var=0,trans=.8)
+        for a,b,h in((-.5,.05,1.0),(.52,.05,.95)): bottle(x+a,y+b,z,h,oil,yel)
+        lathe([(.30,0),(.33,.03),(.33,.56),(.30,.62),(.14,.68),(.14,.76)],oil,(x,y-.05,z),36); lathe([(.15,0),(.15,.09),(.13,.1)],red,(x,y-.05,z+.76),24); line([(x-.13,y-.05,z+.7),(x-.24,y-.05,z+.9),(x+.24,y-.05,z+.9),(x+.13,y-.05,z+.7)],.022,red)
+    if KIND==6:
+        g1=mat("plg",(206,202,190),.55,var=.05); box(x-.5,x+.42,y-.1,y+.45,z+.2,z+.95,g1,.05); box(x-.42,x+.34,y-.13,y-.08,z+.3,z+.87,ink,.02); box(x-.25,x+.17,y-.05,y+.35,z,z+.2,g1,.03); box(x-.55,x+.4,y-.75,y-.35,z,z+.07,g1,.02,(.05,0,0))
+        [box(x-.5+i*.072,x-.445+i*.072,y-.71+j*.09,y-.645+j*.09,z+.05+j*.006,z+.095+j*.006,wht,.008) for i in range(12) for j in range(4)]; box(x+.62,x+.98,y-.05,y+.45,z,z+.92,g1,.03); box(x+.67,x+.93,y-.07,y-.04,z+.66,z+.76,dark,.01); lathe([(.03,0),(.03,.02)],green,(x+.8,y-.06,z+.5),14,(pi/2,0,0)); box(x+.6,x+.8,y-.7,y-.32,z,z+.035,ink,.015,(0,0,.4)); line([(x+.42,y+.1,z+.06),(x+.55,y-.25,z+.03),(x+.62,y-.1,z+.03)],.014,ink)
+    big(set(bpy.data.objects)-old,1.65,(x,y,z))
+if VIEW=="beach":
+    for o in list(bpy.data.objects):
+        if o.name!="sun": bpy.data.objects.remove(o)
+    sand=mat("sand",(232,206,160),.95,var=.07,scale=2,bump=.6,bs=35); sea=mat("sea",(10,120,158),.42,var=.16,scale=.25,bump=.35,bs=2.2,c2=(6,84,136)); foam=mat("foam",(246,250,250),.7,var=0)
+    h=lambda a,b: .16*noise.noise(Vector((a*.35,b*.5,2)))+.05*noise.noise(Vector((a*1.6,b*1.9,5)))+max(0,-b-1)*.02
+    bm=bmesh.new(); G=[[bm.verts.new((-22+i*.3,-15+j*.3,h(-22+i*.3,-15+j*.3)-max(0,-12+j*.3)*.0-max(0,(-15+j*.3)-1.6)*.16)) for j in range(64)] for i in range(148)]; [bm.faces.new((G[i][j],G[i+1][j],G[i+1][j+1],G[i][j+1])) for i in range(147) for j in range(63)]; ob("sand",bm,sand,True)
+    box(-300,300,1.0,900,-.6,-.09,sea)
+    for k,(yy,w) in enumerate(((2.0,.16),(3.6,.08),(6.5,.07))): 
+        bm=bmesh.new(); P=[(-20+i*.25,yy+.35*math.sin(i*.09+k)+.25*noise.noise(Vector((i*.12,k,0))),w*(1+noise.noise(Vector((i*.3,k,9))))) for i in range(161)]; [bm.faces.new([bm.verts.new(p) for p in((a[0],a[1]-a[2],-.07),(b[0],b[1]-b[2],-.07),(b[0],b[1]+b[2],-.07),(a[0],a[1]+a[2],-.07))]) for a,b in zip(P,P[1:])]; ob("foam",bm,foam)
+    def boat(cx,cy,a): # small blue fishing boat, pulled on the sand
+        n=24; bm=bmesh.new(); rows=[]
+        for i in range(n+1):
+            u=-1+2*i/n; w=.72*max(.02,1-abs(u)**2.6); top=.72+.34*u*u; bot=.05+.38*abs(u)**4
+            rows.append([bm.verts.new((u*2.1,math.cos(pi*j/12)*w*(1-.0*j),top-(top-bot)*math.sin(pi*j/12)**.55)) for j in range(13)])
+        for i in range(n):
+            for j in range(12): f=bm.faces.new((rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1])); f.material_index=1 if j in(0,1,10,11) else 0
+        o=ob("boat",bm,[bblue,wht],True,(cx,cy,h(cx,cy)-.05),(.10,0,a)); q=o.modifiers.new("s","SOLIDIFY"); q.thickness=.06; M=Matrix.Translation(o.location)@o.rotation_euler.to_matrix().to_4x4()
+        for u in(-.8,.1,.9): p=M@Vector((u,0,.62)); box(p.x-.12,p.x+.12,p.y-.6,p.y+.6,p.z-.03,p.z+.03,wood,.01,(.1,0,a))
+    boat(-3.7,-.4,.16)
+    cyl((4.7,-1.0,-.1),(4.7,-1.0,2.5),.05,wood); lathe([(1.45,0),(1.4,.06),(.75,.42),(.1,.78),(.02,.86)],mat("straw",(204,168,104),.95,var=.25,scale=14,bump=.9,bs=60),(4.7,-1.0,1.95),40)
+    q=random.Random(23)
+    for i in range(190):
+        a=q.uniform(-9,9); b=q.uniform(-9.5,1.4) if i%3 else q.uniform(.2,1.6); f=h(a,b)-max(0,b-1.6)*.16
+        if math.hypot(a+3.7,(b+.4)*1.6)<2.3: continue
+        if q.random()<.85: water(a,b,f+.12,q.uniform(.65,.95),q.choice([bblue,wht,red,green]),(pi/2+q.uniform(-.2,.2),0,q.random()*6.28))
+        else: can((a,b,f+.15),(pi/2,0,q.random()*6.28),q.randrange(6),.5,i)
 # ---- cameras
-VI={"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
-p,t,lens,asp=VI['all' if VIEW=='truck' else VIEW]; cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); col.objects.link(cam); S.camera=cam; cd.lens=lens; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); S.render.resolution_x=W; S.render.resolution_y=round(W/asp); S.render.use_persistent_data=False; S.render.filepath=os.path.abspath(f"{VIEW}{ST}.png"); bpy.ops.render.render(write_still=True)
+VI={"calc":((-1.5,-16,2.6),(-1.5,0,2.55),40,2400/1080),"beach":((0,-13.5,2.5),(0,0,2.35),38,2400/1080),"r0":((-10.9,-12,2.3),(-10.9,0,1.75),72,1.5),"r1":((-.8,-17,2.3),(-.8,-4,1.35),80,1.5),"r2":((10.4,-13,2.4),(10.4,0,1.9),70,1.5),"r3":((3.9,-12,2.2),(3.9,0,1.5),78,1.5),"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
+p,t,lens,asp=VI['all' if VIEW=='truck' else VIEW]; cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); col.objects.link(cam); S.camera=cam; cd.lens=lens; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); S.render.resolution_x=W; S.render.resolution_y=round(W/asp); S.render.use_persistent_data=False; S.render.filepath=os.path.abspath(f"{VIEW}{ST}.png" if VIEW!="calc" else f"calc{KIND}.png"); bpy.ops.render.render(write_still=True)

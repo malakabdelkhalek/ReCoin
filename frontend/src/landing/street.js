@@ -8,6 +8,9 @@ const ROOFS = 0.37; // the sky ends here
 const SKY = [[185, 178, 168], [176, 180, 183], [166, 181, 195], [151, 180, 206], [144, 179, 208]]; // top row of each picture
 const FOCUS = [0.36, 0.66, 0.4, 0.66, 0.84]; // the part of the street to look at on a phone, at each step
 
+// The other pictures of the home page: one per material and per role, and the beach
+export const scene = (name) => `${process.env.PUBLIC_URL}/models/street/${name}.webp`;
+
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -21,7 +24,7 @@ export function loadStreet(onLoad) {
   const load = (list, i, name) => {
     const image = new Image();
     image.onload = () => { if (!alive) return; if (list === steps && i === 0) rest(); onLoad(); };
-    image.src = `${process.env.PUBLIC_URL}/models/street/${name}${i}.webp`;
+    image.src = scene(`${name}${i}`);
     list[i] = image;
   };
   const rest = () => {
