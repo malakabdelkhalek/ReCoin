@@ -9,7 +9,6 @@ export const PHOTOS = {
   oil: { file: "oil.jpg", credit: "Ron Lach", url: "https://www.pexels.com/photo/a-bunch-of-potato-slices-frying-in-a-stainless-steel-deep-fryer-8879634/" },
   electronics: { file: "electronics.jpg", credit: "RETURN E-Waste", url: "https://www.pexels.com/photo/stacked-circuit-boards-showcasing-e-waste-recycling-38411741/" },
   jendouba: { file: "jendouba.jpg", credit: "Mahmoud Yahyaoui", url: "https://www.pexels.com/photo/pollution-river-tunisia-28386679/" },
-  sidi: { file: "sidi-bou-said.jpg", credit: "Mahmoud Yahyaoui", url: "https://www.pexels.com/photo/cafe-patio-overlooking-sea-in-sidi-bou-said-20190776/" },
 };
 export const photo = (key) => `${process.env.PUBLIC_URL}/media/${PHOTOS[key].file}`;
 export const background = (key) => ({ backgroundImage: `url("${photo(key)}")` });

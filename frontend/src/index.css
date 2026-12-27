@@ -81,9 +81,8 @@ tbody tr:hover { background: var(--foil); }
 
 @media (max-width: 480px) { .lang { padding: 2px; } .lang button { min-width: 0; padding: 7px; font-size: 0.82rem; } .nav-brand { font-size: 1.15rem; gap: 7px; } .nav { padding-inline: 12px; } }
 
-/* On the landing page the menu lies over the first photo */
-.nav-over { position: absolute; inset-inline: 0; top: 0; background: none; border: 0; color: #fff; }
-.nav-over .nav-links a:hover { background: rgba(255, 255, 255, 0.16); }
+/* On the landing page the menu lies over the sky of the street */
+.nav-over { position: absolute; inset-inline: 0; top: 0; background: none; border: 0; }
 @media (max-width: 1340px) { .nav-over:has(.nav-links[data-open="true"]) { background: var(--paper); color: var(--ink); } }
 
 /* Tunisian */

@@ -14,4 +14,3 @@ These copies are about 1500 px wide. For a sharper page, download the originals 
 | `oil.jpg` | https://www.pexels.com/photo/a-bunch-of-potato-slices-frying-in-a-stainless-steel-deep-fryer-8879634/ |
 | `electronics.jpg` | https://www.pexels.com/photo/stacked-circuit-boards-showcasing-e-waste-recycling-38411741/ |
 | `jendouba.jpg` | https://www.pexels.com/photo/pollution-river-tunisia-28386679/ |
-| `sidi-bou-said.jpg` | https://www.pexels.com/photo/cafe-patio-overlooking-sea-in-sidi-bou-said-20190776/ |

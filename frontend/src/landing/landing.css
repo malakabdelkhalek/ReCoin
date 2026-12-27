@@ -1,6 +1,5 @@
 /* ---------- full-screen photos ---------- */
 .landing h1, .landing h2 { margin: 0; font-weight: 500; letter-spacing: -0.035em; line-height: 1; }
-.landing h1 { font-size: clamp(2.9rem, 6.6vw, 6rem); }
 .landing h2 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); }
 .shot {
   position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
@@ -12,7 +11,7 @@
 .hero::before, .fact::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, 0.35), transparent 22%, transparent 40%, rgba(0, 0, 0, 0.72)); }
 .fact::before { background: linear-gradient(transparent 15%, rgba(0, 0, 0, 0.8)); }
 .hero { min-height: 100vh; min-height: 100svh; padding-top: 96px; }
-.hero h1 { max-width: 9.5em; }
+.landing .hero h2 { max-width: 9.5em; font-size: clamp(2.9rem, 6.6vw, 6rem); }
 .hero-photo { position: absolute !important; inset: 0; z-index: -2; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; }
 .hero-photo[data-on="true"] { opacity: 1; }
 .hero { isolation: isolate; }
@@ -32,26 +31,38 @@
 .fact h2 { max-width: 13em; }
 .fact p { flex: none; margin: 0; }
 .fact a { color: inherit; }
-.spend { align-items: flex-start; background-position: center 60%; }
-.spend h2 { max-width: 10em; }
-.spend p { max-width: 26em; margin: 6px 0 0; font-size: 1.1rem; }
-.end { align-items: flex-start; }
-.end h2 { max-width: 8em; }
 
-/* ---------- the things that become a Coin ---------- */
-.story { height: 360vh; background: #d9cfbf url("../../public/media/paper.webp") 0 0 / 620px; }
-.story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.story-panel { position: absolute; inset-inline-start: max(20px, 2.6vw); top: 50%; width: min(44vw, 560px); transform: translateY(-50%); }
-.landing .story-panel h2 { font-size: clamp(2.8rem, 6.4vw, 5.8rem); }
-.story-panel p { margin: 20px 0 0; max-width: 34ch; font-size: 1.25rem; }
-
-/* The can that goes down the page with the visitor */
-.journey { position: fixed; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
-
-/* The same can, not moving */
-.still-story { position: absolute; inset-inline-end: 0; top: 50%; width: 56%; height: 90%; object-fit: contain; transform: translateY(-50%); opacity: 0; transition: opacity 0.6s; }
-.still-story[data-on="true"] { opacity: 1; }
-@media (max-width: 860px) { .still-story { width: 100%; height: 56%; top: 32%; } }
+/* ---------- the street that gets clean ---------- */
+.street { height: 1020vh; height: 1020svh; }
+.street-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #b9b2a8; }
+.street-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.street-coins {
+  position: absolute; z-index: 1; top: 14px; inset-inline-end: max(16px, 2.6vw); display: flex; align-items: center; gap: 8px;
+  height: 46px; margin: 0; padding: 0 16px; border-radius: 12px; background: #fff; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; transition: opacity 0.3s;
+}
+.street-coins[data-off="true"] { opacity: 0; }
+.street-coins i { width: 22px; height: 22px; border: 3px solid #c98512; border-radius: 50%; background: var(--brass); }
+.street-words {
+  position: absolute; inset-inline: 0; top: 74px; padding: 0 22px; display: flex; flex-direction: column; align-items: center; gap: min(1.6vh, 14px);
+  text-align: center; transition: opacity 0.25s, transform 0.4s;
+}
+.street-words[data-off="true"] { opacity: 0; visibility: hidden; transform: translateY(-18px); transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s; }
+.landing .street-words h1, .landing .street-words h2 { font-stretch: normal; font-weight: 720; letter-spacing: -0.045em; }
+.landing .street-words h1 { font-size: min(23vw, 22vh, 220px); line-height: 0.9; }
+.landing .street-words h2 { font-size: min(11.5vw, 11.5vh, 104px); }
+.street-words p { max-width: 32em; margin: 0; font-size: clamp(1.19rem, 1vw + 1.5vh, 2rem); line-height: 1.35; font-weight: 520; text-wrap: balance; }
+.landing[lang="ar-TN"] .street-words :is(h1, h2) { letter-spacing: 0; line-height: 1.25; }
+.landing[lang="ar-TN"] .street-words h1 { font-size: min(20vw, 17vh, 170px); }
+.landing[lang="ar-TN"] .street-words h2 { font-size: min(10vw, 9vh, 84px); }
+@media (min-aspect-ratio: 13/10) { /* on a wide window the words stand on one side, clear of the minaret */
+  .street-words { top: max(66px, 8.5vh); padding: 0 max(20px, 2.6vw); align-items: flex-start; text-align: start; gap: 1.4vh; }
+  .landing .street-words h1 { font-size: 15.5vh; }
+  .landing .street-words h2 { font-size: 10vh; }
+  .street-words p { font-size: clamp(1.05rem, 2.9vh, 2rem); }
+  .street-words .btn { padding: 1.6vh 24px; font-size: clamp(1rem, 2.2vh, 1.4rem); }
+  .landing[lang="ar-TN"] .street-words h1 { font-size: 12vh; line-height: 1.15; }
+  .landing[lang="ar-TN"] .street-words h2 { font-size: 7.6vh; }
+}
 
 /* ---------- who uses it ---------- */
 .roles { display: grid; grid-template-columns: repeat(4, 1fr); }
@@ -66,28 +77,9 @@
 .site-footer a { color: inherit; }
 .site-footer button { padding: 10px 0; border: 0; background: none; color: var(--ink); font-weight: 600; text-decoration: underline; cursor: pointer; }
 
-/* ---------- introduction ---------- */
-.intro { position: fixed; inset: 0; z-index: 2000; background: var(--paper); overflow: hidden; outline: 0; transition: opacity 0.6s; }
-.intro[data-leaving="true"] { opacity: 0; }
-.intro-photo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s; }
-.intro-photo[data-on="true"] { opacity: 1; }
-.intro-photo { background-size: cover; background-position: center; }
-.intro-photo[data-on="true"] { animation: drift 5s linear both; }
-.intro-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 35%, rgba(0, 0, 0, 0.7)); }
-@keyframes drift { from { transform: scale(1.09); } to { transform: none; } }
-.intro-text {
-  position: absolute; inset-inline-start: max(20px, 2.6vw); bottom: 40px; margin: 0; max-width: 9.5em;
-  font-size: clamp(2.6rem, 6.6vw, 6rem); font-weight: 500; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance;
-  animation: arrive 0.8s 0.15s both;
-}
-.intro-text[data-photo="true"] { color: #fff; }
-.intro-text[data-center="true"] { top: 50%; bottom: auto; transform: translateY(-50%); max-width: 11em; }
-@keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
-.intro-bar { position: absolute; top: 16px; inset-inline: max(20px, 2.6vw); display: flex; align-items: center; justify-content: space-between; }
-
 /* Tunisian: Arabic letters are joined, so they must not be squeezed together */
-[lang="ar-TN"] h1, [lang="ar-TN"] h2, .intro[lang="ar-TN"] .intro-text { letter-spacing: 0; line-height: 1.3; }
-.landing[lang="ar-TN"] h1, .intro[lang="ar-TN"] .intro-text { font-size: clamp(2.4rem, 5.6vw, 5rem); }
+[lang="ar-TN"] h1, [lang="ar-TN"] h2 { letter-spacing: 0; line-height: 1.3; }
+.landing[lang="ar-TN"] .hero h2 { font-size: clamp(2.4rem, 5.6vw, 5rem); }
 
 @media (max-width: 860px) {
   .shot { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 22px; padding-bottom: 28px; }
@@ -96,16 +88,6 @@
   .hero-tabs button { white-space: nowrap; }
   .hero-photo { background-position: 46% center; }
   .hero-calc { width: 100%; max-width: 360px; }
-  .spend, .end { justify-content: flex-start; padding-top: 48px; }
-  .end { background-position: 68% center; }
-  .story-panel { inset-inline: 20px; width: auto; top: auto; bottom: 40px; transform: none; }
-  .story-panel p { margin-top: 12px; font-size: 1.1rem; }
   .roles { grid-template-columns: 1fr; }
   .roles > div { border: 0; border-top: 1px solid var(--line); padding-block: 24px; }
 }
-
-/* Less motion: one still picture, and the three texts simply follow each other */
-.story-still { height: auto; }
-.story-still .story-stage { position: relative; height: auto; padding: 96px max(20px, 2.6vw); }
-.story-still .story-panel { position: static; transform: none; margin-bottom: 72px; }
-@media (max-width: 860px) { .story-still .story-stage { padding-top: 62vh; } }
