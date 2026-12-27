@@ -7,6 +7,7 @@ The street of the home page (frontend/public/models/street), rendered with Blend
   python build_street.py calc 2400 22 4 <0-6>  one material on the pavement: plastic, aluminium, glass, cardboard, textile, oil, electronics
   python build_street.py beach 2400 22 4       the beach full of bottles
   python build_street.py r0 900 30 4           the pictures of the four roles: r0, r1, r2, r3
+  python build_street.py login 2200 24 4       the pictures of the login and register pages
   python pack.py                               makes the WebP files of the site
 
 Needs the Python package "bpy". In metres. x: along the street, y: away from the camera, z: up.
@@ -279,7 +280,7 @@ if ST==4:
     box(9.1,9.7,-.6,-.52,.15,1.1,wood,.02); o=panel(9.15,9.65,.22,1.03,-.61,pic("me","menu.png")); o.rotation_euler=(.0,0,0)
 if ST>2: lathe([(.2,0),(.27,.42),(.3,.43),(.3,.5),(.25,.5)],terra,(13.0,-.7,.15),24); leaves((13.0,-.7,1.25),(.42,.42,.6),700,.17,lf,21); dish(8.2,1.3,6.7,.46,.6); dish(12.4,1.6,6.7,.5,.1)
 # next houses at both ends
-box(-21,-14,-.0,5,0,5.4,cream); parapet(-21,-14,5.4,cream); box(13.5,21,0,5,0,5.6,white); parapet(13.5,21,5.6,white); 
+box(-21,-14,-.0,5,0,5.4,cream); parapet(-21,-14,5.4,cream); box(13.5,34,0,5,0,5.6,white); parapet(13.5,34,5.6,white); 
 door(-15.6,.31,1.1,2.5); window(-18.2,1.3,1.2,1.4); window(-15.6,3.7,1.0,1.1,False); window(-18.2,3.7,1.0,1.1,False); window(15.3,1.3,1.2,1.4); window(15.3,3.8,1.0,1.1,False); window(18,3.8,1.0,1.1,False); door(17.9,.31,1.1,2.5); dish(-16.4,1.2,5.5,.46,.4); dish(15.6,1.2,5.7,.44,.6)
 # lamp posts and wires
 def pole(x): cyl((x,-2.1,.15),(x,-2.1,7.6),.07,mat("pole",(150,140,128),.8,var=.15)); box(x-.6,x+.6,-2.15,-2.05,7.1,7.2,wood)
@@ -376,6 +377,9 @@ if VIEW=="beach":
         if math.hypot(a+3.7,(b+.4)*1.6)<2.3: continue
         if q.random()<.85: water(a,b,f+.12,q.uniform(.65,.95),q.choice([bblue,wht,red,green]),(pi/2+q.uniform(-.2,.2),0,q.random()*6.28))
         else: can((a,b,f+.15),(pi/2,0,q.random()*6.28),q.randrange(6),.5,i)
+if VIEW in("login","register"):
+    for o in list(bpy.data.objects):
+        if o.location.y>14: bpy.data.objects.remove(o) # the minaret would stand behind the words
 # ---- cameras
-VI={"calc":((-1.5,-16,2.6),(-1.5,0,2.55),40,2400/1080),"beach":((0,-13.5,2.5),(0,0,2.35),38,2400/1080),"r0":((-10.9,-12,2.3),(-10.9,0,1.75),72,1.5),"r1":((-.8,-17,2.3),(-.8,-4,1.35),80,1.5),"r2":((10.4,-13,2.4),(10.4,0,1.9),70,1.5),"r3":((3.9,-12,2.2),(3.9,0,1.5),78,1.5),"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
+VI={"login":((13.4,-30,3.6),(13.4,0,4.75),45,2.2),"register":((-5,-30,3.6),(-5,0,4.75),45,2.2),"calc":((-1.5,-16,2.6),(-1.5,0,2.55),40,2400/1080),"beach":((0,-13.5,2.5),(0,0,2.35),38,2400/1080),"r0":((-10.9,-12,2.3),(-10.9,0,1.75),72,1.5),"r1":((-.8,-17,2.3),(-.8,-4,1.35),80,1.5),"r2":((10.4,-13,2.4),(10.4,0,1.9),70,1.5),"r3":((3.9,-12,2.2),(3.9,0,1.5),78,1.5),"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
 p,t,lens,asp=VI['all' if VIEW=='truck' else VIEW]; cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); col.objects.link(cam); S.camera=cam; cd.lens=lens; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); S.render.resolution_x=W; S.render.resolution_y=round(W/asp); S.render.use_persistent_data=False; S.render.filepath=os.path.abspath(f"{VIEW}{ST}.png" if VIEW!="calc" else f"calc{KIND}.png"); bpy.ops.render.render(write_still=True)

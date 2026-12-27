@@ -41,7 +41,7 @@ export default function Register() {
   };
 
   return (
-    <AuthLayout message={t.registerSide}>
+    <AuthLayout picture="register" message={t.registerSide}>
       <h2>{t.registerTitle}</h2>
       <form onSubmit={handleSubmit}>
         <input name="username" placeholder={t.username} aria-label={t.username} value={form.username}
@@ -68,7 +68,7 @@ export default function Register() {
         )}
 
         {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" disabled={loading} style={ui.button}>
+        <button type="submit" disabled={loading} style={{ ...ui.button, background: "var(--shutter)" }}>
           {loading ? t.registerBusy : nav.register}
         </button>
       </form>

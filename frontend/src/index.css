@@ -12,6 +12,7 @@
   --line: #d5cdc0;
   --ink: #16191b;
   --ink-soft: #474d51;
+  --shutter: #1d62b3;      /* buttons of the street pages */
   --brass: #e3a72f;        /* Coins only */
   --brass-tint: #f3ede2;
   --pet: #1c4a9f;          /* links and information */
@@ -85,21 +86,34 @@ tbody tr:hover { background: var(--foil); }
 .nav-over { position: absolute; inset-inline: 0; top: 0; background: none; border: 0; }
 @media (max-width: 1340px) { .nav-over:has(.nav-links[data-open="true"]) { background: var(--paper); color: var(--ink); } }
 
+/* Login and register: the menu is white, like the card */
+.nav-light { background: #fff; border-color: #d9e4ec; }
+.nav-light .nav-links a:hover, .nav-light .nav-links a[aria-current="page"] { background: #e6eff5; }
+
 /* Tunisian */
 [lang="ar-TN"] { --font: "Readex Pro Variable", Tahoma, sans-serif; font-family: var(--font); }
-[lang="ar-TN"] h1, [lang="ar-TN"] h2, [lang="ar-TN"] h3, .auth[lang="ar-TN"] .auth-side strong { letter-spacing: 0; font-stretch: normal; line-height: 1.35; }
+[lang="ar-TN"] h1, [lang="ar-TN"] h2, [lang="ar-TN"] h3, .auth[lang="ar-TN"] > strong { letter-spacing: 0; font-stretch: normal; line-height: 1.35; }
 
 /* ---------- buttons used as links ---------- */
 .btn { display: inline-block; padding: 14px 24px; border-radius: 10px; font-weight: 680; text-decoration: none; }
 .btn-ink { border: 0; background: var(--ink); color: #fff; cursor: pointer; }
 
 /* ---------- login and register ---------- */
-.auth { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: calc(100vh - 64px); }
-.auth-side { padding: 40px 48px; color: #fff; background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.15) 75%), url("../public/media/textile.jpg") center / cover; }
-.auth-side strong { display: block; max-width: 9em; font-size: clamp(2rem, 3.6vw, 3.4rem); line-height: 1.05; font-weight: 500; letter-spacing: -0.035em; text-wrap: balance; }
-.auth-form { align-self: center; justify-self: center; width: 100%; max-width: 420px; padding: 40px 24px; }
-.auth-form form { display: flex; flex-direction: column; gap: 14px; }
-@media (max-width: 860px) { .auth { grid-template-columns: 1fr; align-content: start; } .auth-side { display: none; } }
+/* The card stays on the right in every language: the café and the house are on the left of the pictures */
+.auth { display: flex; align-items: flex-start; justify-content: space-between; gap: 28px; min-height: calc(100vh - 64px); padding: 34px max(18px, 4vw); background: #8fb3d0 44% 100% / cover no-repeat; }
+.auth[dir="rtl"] { flex-direction: row-reverse; }
+.auth > strong { flex: 1; font-size: clamp(1.6rem, min(3.1vw, 5.4vh), 3.2rem); line-height: 1.05; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
+.auth-card { flex: none; align-self: center; width: min(440px, 54%); padding: 34px; border-radius: 20px; background: #fff; }
+.auth-card h2 { margin-bottom: 20px; font-weight: 680; letter-spacing: -0.04em; }
+.auth-card form { display: flex; flex-direction: column; gap: 14px; }
+.auth-card > p:last-child { margin: 20px 0 0; }
+@media (max-width: 860px) { .auth { gap: 18px; } .auth-card { padding: 26px 20px; } }
+/* Phones: the street on top, the card on its lower edge */
+@media (max-width: 620px) {
+  .auth, .auth[dir="rtl"] { flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 18px 14px 28px; background-color: #8b8f95; background-size: auto max(46vh, 340px); background-position: 40% 0; }
+  .auth > strong { flex: none; min-height: calc(max(46vh, 340px) - 64px); padding: 0 6px; font-size: 1.5rem; }
+  .auth-card { width: 100%; }
+}
 
 /* ---------- wallet ---------- */
 .wallet-coin { perspective: 700px; }

@@ -39,7 +39,7 @@ export default function Login() {
   };
 
   return (
-    <AuthLayout message={t.loginSide}>
+    <AuthLayout picture="login" message={t.loginSide}>
       <h2>{t.loginTitle}</h2>
       {location.state?.created && <p style={ui.success}>{t.created}</p>}
       <form onSubmit={handleSubmit}>
@@ -48,7 +48,7 @@ export default function Login() {
         <input name="password" type="password" placeholder={t.password} aria-label={t.password} value={form.password}
           onChange={handleChange} required style={ui.input} />
         {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" disabled={loading} style={ui.button}>
+        <button type="submit" disabled={loading} style={{ ...ui.button, background: "var(--shutter)" }}>
           {loading ? t.loginBusy : nav.login}
         </button>
       </form>
