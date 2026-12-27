@@ -7,7 +7,7 @@
 .bin span { position: absolute; inset-inline: -8px; top: calc(100% + 2px); display: block; line-height: 1.25; text-align: center; }
 .bin strong { display: inline-block; padding: 1px 7px; border-radius: 6px; font-weight: 620; }
 .bin small { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--ink-soft); font-size: 0.84rem; }
-.bin[aria-pressed="true"] strong { background: var(--ink); color: #fff; }
+.bin[aria-pressed="true"] strong { background: var(--glass); color: #fff; }
 
 /* No 3D on this device: pictures of the same bins */
 .bins-flat { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); justify-items: center; height: auto; margin-bottom: 32px; }
@@ -15,9 +15,23 @@
 .bins-flat .bin span { position: static; }
 .still-bin { display: block; width: 100%; aspect-ratio: 236 / 450; background-size: 1200% 100%; background-repeat: no-repeat; background-position: 0 0; }
 
-.declare { max-width: 1240px; margin: 0 auto; padding: 40px 20px 72px; }
-.declare h2 { margin-bottom: 4px; }
-.declare-form { max-width: 620px; margin: 0 auto 48px; }
+/* The Declare page: --foot is where the wall meets the ground, a little behind the bins */
+.declare { min-height: calc(100vh - 64px); }
+.declare-street { --wide: max(100vw, 1400px); --foot: calc(clamp(320px, 33vw, 450px) + 72px); padding: 30px 20px 26px; background: #bebcbb 50% calc(var(--foot) - 0.4167 * var(--wide)) / var(--wide) auto no-repeat; }
+.declare-street:has(.bins-flat) { --foot: calc(min(100vw - 40px, 1200px) * 0.272 + 86px); }
+.declare-street > div, .declare-mine { max-width: 1200px; margin: 0 auto; }
+.declare-street h2 { margin: 0; font-size: clamp(1.8rem, 3.2vw, 3rem); font-weight: 700; letter-spacing: -0.04em; }
+.declare-street h2 + p { margin: 4px 0 0; font-weight: 520; }
+.declare-street .bin small { color: var(--ink); }
+.declare-street .bins { margin-bottom: 58px; }
+.declare-street .bins-flat { margin-bottom: 0; }
+.declare-form { max-width: 620px; margin: 0 auto; }
+.declare-form > p { width: fit-content; max-width: 100%; margin: 20px auto 0; padding: 10px 18px; border-radius: 12px; background: #fff; }
+.declare-form > form { margin-top: 22px; }
+.declare-mine { max-width: 1240px; padding: 4px 20px 64px; }
+.declare-list { width: 100%; border-collapse: collapse; border-radius: 16px; overflow: hidden; background: #fff; }
+.declare-list :is(th, td) { padding: 13px 18px !important; border-color: #e3ecf2 !important; }
+.declare-list tr:last-child td { border-bottom: 0 !important; }
 .declare-amount { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
 .declare-amount label { font-weight: 620; }
 .declare-amount .stepper button { width: 46px; height: 46px; }
@@ -28,6 +42,9 @@
 .stepper button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; }
 
 @media (max-width: 700px) {
+  .declare-street { --wide: 1900px; --foot: 300px; padding: 20px 12px 22px; }
+  .declare-street:has(.bins-flat) { --foot: 230px; }
+  .declare-street .bins:not(.bins-flat) { margin-bottom: 44px; }
   .bins-flat { grid-template-columns: repeat(4, 1fr); gap: 0 2px; }
   .bins:not(.bins-flat) { height: 490px; margin-bottom: 44px; }
   .bin span { top: 100%; inset-inline: -12px; }

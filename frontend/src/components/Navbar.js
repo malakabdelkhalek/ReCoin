@@ -58,7 +58,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className={`nav${!user && pathname === "/" ? " nav-over" : ""}${["/login", "/register"].includes(pathname) ? " nav-light" : ""}`} {...box}>
+    <nav className={!user && pathname === "/" ? "nav nav-over" : "nav"} {...box}>
       <Link to="/" className="nav-brand"><CoinIcon size={30} />ReCoin</Link>
       <LanguageSwitch />
       {user && <NotificationBell />}

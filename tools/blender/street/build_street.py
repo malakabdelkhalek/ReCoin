@@ -8,6 +8,8 @@ The street of the home page (frontend/public/models/street), rendered with Blend
   python build_street.py beach 2400 22 4       the beach full of bottles
   python build_street.py r0 900 30 4           the pictures of the four roles: r0, r1, r2, r3
   python build_street.py login 2200 24 4       the pictures of the login and register pages
+  python build_street.py yard 2400 22 4        the wall behind the bins of the Declare page
+  python build_street.py strip-cafe 2400 26 4  the strips at the top of the pages: strip-cafe, strip-truck, strip-depot
   python pack.py                               makes the WebP files of the site
 
 Needs the Python package "bpy". In metres. x: along the street, y: away from the camera, z: up.
@@ -235,7 +237,7 @@ def truck(x,y):
         return
     for i,(bx,bz,sx,sz,m) in enumerate([(.12,.8,.78,.72,card),(.95,.8,.78,.7,card),(1.76,.8,.72,.72,card),(.2,1.54,.8,.62,card),(1.1,1.54,.85,.55,card)]): box(x+bx,x+bx+sx,y-.8,y+.7,bz,bz+sz,m,.03,(0,r.uniform(-.03,.03),r.uniform(-.04,.04))); [box(x+bx+sx*k,x+bx+sx*k+.03,y-.83,y+.72,bz-.0,bz+sz+.01,bblue) for k in(.28,.7)]
     for i in range(16): bottle(x+1.95+r.uniform(-.1,.45),y+r.uniform(-.7,.5),1.5+r.uniform(0,.35),.42,r.choice([pet,glassg,pet]),bblue,(r.uniform(-1.6,1.6),r.uniform(-1.6,1.6),r.random()*6))
-if VIEW in('truck','r1'): before=set(bpy.data.objects); truck(-3.0,-4.35) if VIEW=='truck' else globals().update(ST=2) or truck(-3.0,-4.35) or globals().update(ST=4); TR=set(bpy.data.objects)-before
+if VIEW in('truck','r1','strip-truck'): before=set(bpy.data.objects); truck(-3.0,-4.35) if VIEW=='truck' else globals().update(ST=2) or truck(-3.0,-4.35) or globals().update(ST=4); TR=set(bpy.data.objects)-before
 # ---- 4. the drop-off point
 O=(2.0,6.0,.15,3.0); wall(1.0,7,0,5.7,[O],white); parapet(1.0,7,5.7,white); box(1.0,1.3,.3,5,0,5.7,white); box(6.7,7,.3,5,0,5.7,white); box(1.35,6.65,.3,4.98,5.5,5.68,white); box(1.2,6.8,3.4,3.5,0,3.4,cream); box(1.2,6.8,.3,3.5,3.2,3.3,warm); box(1.9,2,.3,3.5,0,3.3,cream); box(6,6.1,.3,3.5,0,3.3,cream)
 
@@ -377,9 +379,21 @@ if VIEW=="beach":
         if math.hypot(a+3.7,(b+.4)*1.6)<2.3: continue
         if q.random()<.85: water(a,b,f+.12,q.uniform(.65,.95),q.choice([bblue,wht,red,green]),(pi/2+q.uniform(-.2,.2),0,q.random()*6.28))
         else: can((a,b,f+.15),(pi/2,0,q.random()*6.28),q.randrange(6),.5,i)
+if VIEW=="yard": # a long garden wall, with room for the seven bins of the site
+    for o in list(bpy.data.objects):
+        if o.name!="sun": bpy.data.objects.remove(o)
+    box(-40,40,-14,12,-.2,.15,pave); joint=mat('joint',(158,148,134),.95,var=0); [box(i-.008,i+.008,-14,0,.148,.1515,joint) for i in range(-16,17,2)]; [box(-40,40,j-.008,j+.008,.148,.1515,joint) for j in range(-13,0,2)]
+    wall(-20,20,0,2.75,[],cream,0,.25); box(-20,20,-.08,.33,2.75,2.88,stone,.02); door(-8.1,.31,1.1,2.3); box(-9.0,-7.2,-.02,.27,2.6,3.25,cream,.03); box(-9.1,-7.1,-.1,.35,3.25,3.37,stone,.02)
+    for x,k in((-8.3,7),(7.9,17)): # flowers over the wall, low enough to leave the sky to the title
+        leaves((x,.05,2.95),(1.5,.5,.42),2000,.15,fl,k); leaves((x,.25,2.9),(1.6,.55,.46),1100,.15,lf,k+1); leaves((x+(1.25 if x>0 else -1.2),-.15,2.1),(.42,.25,.7),520,.14,fl,k+2)
+    palm(9.3,2.6,4.6,4)
+    for q,c in((.0,(.40,.63,.84,1)),(.05,(.27,.52,.80,1)),(.18,(.18,.44,.78,1))): # clear blue down to the wall
+        for e in E:
+            if abs(e.position-q)<.01: e.color=c
+    for x in(-9.3,-6.9): lathe([(.17,0),(.23,.36),(.26,.37),(.26,.43),(.21,.43)],terra,(x,-.45,.15),24); leaves((x,-.45,1.0),(.33,.3,.45),480,.14,lf+fl[:1],31)
 if VIEW in("login","register"):
     for o in list(bpy.data.objects):
         if o.location.y>14: bpy.data.objects.remove(o) # the minaret would stand behind the words
 # ---- cameras
-VI={"login":((13.4,-30,3.6),(13.4,0,4.75),45,2.2),"register":((-5,-30,3.6),(-5,0,4.75),45,2.2),"calc":((-1.5,-16,2.6),(-1.5,0,2.55),40,2400/1080),"beach":((0,-13.5,2.5),(0,0,2.35),38,2400/1080),"r0":((-10.9,-12,2.3),(-10.9,0,1.75),72,1.5),"r1":((-.8,-17,2.3),(-.8,-4,1.35),80,1.5),"r2":((10.4,-13,2.4),(10.4,0,1.9),70,1.5),"r3":((3.9,-12,2.2),(3.9,0,1.5),78,1.5),"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
-p,t,lens,asp=VI['all' if VIEW=='truck' else VIEW]; cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); col.objects.link(cam); S.camera=cam; cd.lens=lens; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); S.render.resolution_x=W; S.render.resolution_y=round(W/asp); S.render.use_persistent_data=False; S.render.filepath=os.path.abspath(f"{VIEW}{ST}.png" if VIEW!="calc" else f"calc{KIND}.png"); bpy.ops.render.render(write_still=True)
+VI={**{"strip-"+k:((x,-34,3),(x,0,3),34,2400/340) for k,x in(("cafe",10.2),("truck",-.6),("depot",4))},"yard":((0,-22,6),(0,0,6),36*22/19,1.5),"login":((13.4,-30,3.6),(13.4,0,4.75),45,2.2),"register":((-5,-30,3.6),(-5,0,4.75),45,2.2),"calc":((-1.5,-16,2.6),(-1.5,0,2.55),40,2400/1080),"beach":((0,-13.5,2.5),(0,0,2.35),38,2400/1080),"r0":((-10.9,-12,2.3),(-10.9,0,1.75),72,1.5),"r1":((-.8,-17,2.3),(-.8,-4,1.35),80,1.5),"r2":((10.4,-13,2.4),(10.4,0,1.9),70,1.5),"r3":((3.9,-12,2.2),(3.9,0,1.5),78,1.5),"wide":((-.2,-34,4.6),(-.2,0,5.35),44*1920/2400,2400/1080),"all":((-.2,-34,4.6),(-.2,0,5.35),44,16/9),"start":((-9.0,-19,3.0),(-8.8,0,3.0),62,16/9),"end":((9.6,-19,3.1),(9.4,0,2.95),62,16/9),"mid":((1.2,-19,3.1),(1.2,0,2.95),62,16/9)}
+p,t,lens,asp=VI['all' if VIEW=='truck' else VIEW]; cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); col.objects.link(cam); S.camera=cam; cd.lens=lens; cam.location=p; cam.rotation_euler=(Vector(t)-Vector(p)).to_track_quat('-Z','Y').to_euler(); cd.shift_y=-.2317 if VIEW=='yard' else -.0225 if VIEW[:5]=='strip' else 0; S.render.resolution_x=W; S.render.resolution_y=round(W/asp); S.render.use_persistent_data=False; S.render.filepath=os.path.abspath(f"{VIEW}{ST}.png" if VIEW!="calc" else f"calc{KIND}.png"); bpy.ops.render.render(write_still=True)

@@ -4,6 +4,7 @@ import api from "../../api/axios";
 import BinPicker from "../../bins/BinPicker";
 import { sortMaterials } from "../../bins/categories";
 import { materialName, unitName } from "../../bins/names";
+import { scene } from "../../landing/street";
 import { fill, useLanguage } from "../../i18n/LanguageContext";
 import { apiError } from "../../utils/errors";
 import ui, { Badge } from "../../styles/ui";
@@ -70,39 +71,45 @@ export default function DeclareWaste() {
   const coins = (Number(quantity) || 0) * Number(material?.coins_per_unit || 0);
   return (
     <div className="declare" {...box}>
-      <h2>{d.title}</h2>
-      <p style={ui.muted}>{d.help}</p>
-      {materials.length > 0 && <BinPicker ref={bins} materials={materials} value={material?.id ?? null} onChange={choose} fed={sent?.material} />}
+      {/* The bins stand on the pavement of the street, and the form opens in front of them */}
+      <section className="declare-street" style={{ backgroundImage: `url("${scene("yard")}")` }}>
+        <div>
+          <h2>{d.title}</h2>
+          <p>{d.help}</p>
+          {materials.length > 0 && <BinPicker ref={bins} materials={materials} value={material?.id ?? null} onChange={choose} fed={sent?.material} />}
 
-      <div className="declare-form" aria-live="polite">
-        {sent && <p style={{ ...ui.success, textAlign: "center" }}>{fill(d.sent, { what: materialName(sent.material_name, t) })}</p>}
-        {error && <p style={ui.error}>{error}</p>}
-        {material && (
-          <form ref={form} onSubmit={submit} style={{ ...ui.form, marginBottom: 0 }}>
-            <div className="declare-amount">
-              <label htmlFor="quantity">{fill(d.howMuch, { what: materialName(material.name, t) })}</label>
-              <span className="stepper" dir="ltr">
-                <button type="button" aria-label={d.less} disabled={Number(quantity) <= 1} onClick={() => add(-1)}><Minus size={18} /></button>
-                <input id="quantity" name="quantity" type="number" inputMode="decimal" min="0.01" step="0.01" required
-                  value={quantity} onChange={(e) => setQuantity(e.target.value)} />
-                <button type="button" aria-label={d.more} onClick={() => add(1)}><Plus size={18} /></button>
-              </span>
-              <span>{unitName(material.unit, t)}</span>
-              <span className="declare-coins">{coins.toLocaleString("en", { maximumFractionDigits: 2 })} {t.hero.coins}</span>
-            </div>
-            <label style={{ display: "flex", flexDirection: "column", ...ui.muted }}>
-              {d.photo}
-              <input key={material.id} type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files[0])} style={{ marginTop: 4 }} />
-            </label>
-            <button type="submit" style={ui.button} disabled={busy}>{d.submit}</button>
-            <p style={{ ...ui.muted, margin: 0 }}>{d.note}</p>
-          </form>
-        )}
-      </div>
+          <div className="declare-form" aria-live="polite">
+            {sent && <p style={{ ...ui.success, textAlign: "center" }}>{fill(d.sent, { what: materialName(sent.material_name, t) })}</p>}
+            {error && <p style={ui.error}>{error}</p>}
+            {material && (
+              <form ref={form} onSubmit={submit} style={{ ...ui.form, marginBottom: 0, border: 0, borderRadius: 18 }}>
+                <div className="declare-amount">
+                  <label htmlFor="quantity">{fill(d.howMuch, { what: materialName(material.name, t) })}</label>
+                  <span className="stepper" dir="ltr">
+                    <button type="button" aria-label={d.less} disabled={Number(quantity) <= 1} onClick={() => add(-1)}><Minus size={18} /></button>
+                    <input id="quantity" name="quantity" type="number" inputMode="decimal" min="0.01" step="0.01" required
+                      value={quantity} onChange={(e) => setQuantity(e.target.value)} />
+                    <button type="button" aria-label={d.more} onClick={() => add(1)}><Plus size={18} /></button>
+                  </span>
+                  <span>{unitName(material.unit, t)}</span>
+                  <span className="declare-coins">{coins.toLocaleString("en", { maximumFractionDigits: 2 })} {t.hero.coins}</span>
+                </div>
+                <label style={{ display: "flex", flexDirection: "column", ...ui.muted }}>
+                  {d.photo}
+                  <input key={material.id} type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files[0])} style={{ marginTop: 4 }} />
+                </label>
+                <button type="submit" style={ui.button} disabled={busy}>{d.submit}</button>
+                <p style={{ ...ui.muted, margin: 0 }}>{d.note}</p>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
 
+      <div className="declare-mine">
       <h3>{d.mine}</h3>
       {declarations.length === 0 ? <p>{d.none}</p> : (
-        <table style={ui.table}>
+        <table className="declare-list">
           <thead>
             <tr>{d.columns.map((c) => <th key={c} style={{ ...ui.th, textAlign: "start" }}>{c}</th>)}</tr>
           </thead>
@@ -118,6 +125,7 @@ export default function DeclareWaste() {
           </tbody>
         </table>
       )}
+      </div>
     </div>
   );
 }

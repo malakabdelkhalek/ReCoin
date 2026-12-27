@@ -68,7 +68,7 @@ export default function Register() {
         )}
 
         {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" disabled={loading} style={{ ...ui.button, background: "var(--shutter)" }}>
+        <button type="submit" disabled={loading} style={ui.button}>
           {loading ? t.registerBusy : nav.register}
         </button>
       </form>

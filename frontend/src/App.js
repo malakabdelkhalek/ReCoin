@@ -4,6 +4,7 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import { homeFor } from "./utils/home";
 import PrivateRoute from "./components/PrivateRoute";
 import Navbar from "./components/Navbar";
+import StreetStrip from "./components/StreetStrip";
 import { LanguageProvider } from "./i18n/LanguageContext";
 import Landing from "./landing/Landing";
 import Login from "./pages/auth/Login";
@@ -54,6 +55,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Navbar />
+        <StreetStrip />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />

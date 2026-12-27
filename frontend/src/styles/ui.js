@@ -13,7 +13,7 @@ const ui = {
   smallButton: { padding: "9px 15px", backgroundColor: "var(--glass)", color: "white", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
   ghostButton: { padding: "9px 15px", background: "var(--sheet)", color: "var(--danger)", border: "1px solid currentColor", borderRadius: 8, cursor: "pointer", fontWeight: 600 },
   card: { border: "1px solid var(--line)", borderRadius: 14, padding: 18, marginBottom: 12, background: "var(--sheet)" },
-  table: { width: "100%", borderCollapse: "collapse", background: "var(--sheet)", border: "1px solid var(--line)" },
+  table: { width: "100%", borderCollapse: "collapse", background: "var(--sheet)", borderRadius: 14, overflow: "hidden" },
   th: { textAlign: "start", borderBottom: "1px solid var(--line)", padding: "12px 14px", color: "var(--ink-soft)", fontWeight: 600 },
   td: { borderBottom: "1px solid var(--line)", padding: "12px 14px", verticalAlign: "top" },
   error: { color: "var(--danger)", fontWeight: 600 },

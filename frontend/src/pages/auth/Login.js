@@ -48,7 +48,7 @@ export default function Login() {
         <input name="password" type="password" placeholder={t.password} aria-label={t.password} value={form.password}
           onChange={handleChange} required style={ui.input} />
         {error && <p style={ui.error}>{error}</p>}
-        <button type="submit" disabled={loading} style={{ ...ui.button, background: "var(--shutter)" }}>
+        <button type="submit" disabled={loading} style={ui.button}>
           {loading ? t.loginBusy : nav.login}
         </button>
       </form>

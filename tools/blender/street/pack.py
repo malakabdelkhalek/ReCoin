@@ -8,4 +8,4 @@ O = '../../../frontend/public/models/street/'
 for i, n in enumerate(('plastic', 'aluminium', 'glass', 'cardboard', 'textile', 'oil', 'electronics')): Image.open(f'calc{i}.png').convert('RGB').save(O + n + '.webp', quality=82, method=6)
 Image.open('beach4.png').convert('RGB').save(O + 'beach.webp', quality=82, method=6)
 for i, n in enumerate(('citizen', 'collector', 'business', 'factory')): Image.open(f'r{i}4.png').convert('RGB').save(O + n + '.webp', quality=82, method=6)
-for n in ('login', 'register'): Image.open(n + '4.png').convert('RGB').save(O + n + '.webp', quality=83, method=6)
+for n in ('login', 'register', 'yard', 'strip-cafe', 'strip-truck', 'strip-depot'): Image.open(n + '4.png').convert('RGB').save(O + n + '.webp', quality=83, method=6)
