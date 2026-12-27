@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { homeFor } from "./utils/home";
@@ -31,16 +30,14 @@ import Certificate from "./pages/Certificate";
 import Rankings from "./pages/Rankings";
 import GreenAwards from "./pages/admin/GreenAwards";
 import Report from "./pages/admin/Report";
+import Impact from "./pages/admin/Impact";
 import Alerts from "./pages/admin/Alerts";
+import Forecasts from "./pages/factory/Forecasts";
 import CollectorRoute from "./pages/collector/CollectorRoute";
 import "leaflet/dist/leaflet.css";
 
-// The chart library is only downloaded by the people who open these pages
-const Impact = lazy(() => import("./pages/admin/Impact"));
-const Forecasts = lazy(() => import("./pages/factory/Forecasts"));
-
 const EVERYONE = ["citizen", "collector", "business", "factory", "admin"]; // once approved
-const guard = (element, role) => <PrivateRoute role={role}><Suspense fallback={null}>{element}</Suspense></PrivateRoute>;
+const guard = (element, role) => <PrivateRoute role={role}>{element}</PrivateRoute>;
 
 // Logo or "/": visitors see the landing page, users their own first page
 function Home() {

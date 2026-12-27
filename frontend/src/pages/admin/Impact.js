@@ -7,7 +7,7 @@ import "../../bins/bins.css";
 import { showMonth, showNumber } from "../../charts/format";
 import "../../charts/charts.css";
 import { scene } from "../../landing/street";
-import "./impact.css";
+import "../../charts/impact.css";
 import { useLanguage, useTr } from "../../i18n/LanguageContext";
 import ui from "../../styles/ui";
 import { showDateTime } from "../../utils/dates";
