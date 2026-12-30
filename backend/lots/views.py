@@ -5,6 +5,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from users.models import User
 from users.permissions import IsApproved, IsCollector, IsFactory
 from .models import Lot, MaterialNeed, Order
 from .serializers import (
@@ -50,12 +51,12 @@ class LotListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Lot.objects.select_related("material", "collector")
-        if user.role == "collector":
+        qs = Lot.objects.select_related("material", "collector").prefetch_related("entries")
+        if user.role == User.Role.COLLECTOR:
             qs = qs.filter(collector=user)
-        elif user.role == "factory":
+        elif user.role == User.Role.FACTORY:
             qs = qs.filter(status=Lot.Status.AVAILABLE)
-        elif user.role != "admin":
+        elif user.role != User.Role.ADMIN:
             return qs.none()
         filters = LotFilterSerializer(data=self.request.query_params)
         filters.is_valid(raise_exception=True)
@@ -86,9 +87,9 @@ class MaterialNeedListCreateView(generics.ListCreateAPIView):
     def get_queryset(self):
         user = self.request.user
         qs = MaterialNeed.objects.select_related("material", "factory__business_profile")
-        if user.role == "factory":
+        if user.role == User.Role.FACTORY:
             return qs.filter(factory=user)
-        if user.role in ("collector", "admin"):
+        if user.role in (User.Role.COLLECTOR, User.Role.ADMIN):
             return qs.filter(is_active=True)
         return qs.none()
 
@@ -113,12 +114,12 @@ class OrderListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Order.objects.select_related("lot__material", "lot__collector", "factory")
-        if user.role == "factory":
+        qs = Order.objects.select_related("lot__material", "lot__collector", "factory").prefetch_related("lot__entries")
+        if user.role == User.Role.FACTORY:
             return qs.filter(factory=user)
-        if user.role == "collector":
+        if user.role == User.Role.COLLECTOR:
             return qs.filter(lot__collector=user)
-        if user.role == "admin":
+        if user.role == User.Role.ADMIN:
             return qs
         return qs.none()
 
@@ -137,7 +138,7 @@ class OrderDetailView(APIView):
 
     def get(self, request, pk):
         order = Order.objects.select_related("lot__material", "lot__collector", "factory").filter(pk=pk).first()
-        allowed = order and (request.user.role == "admin" or request.user in (order.factory, order.lot.collector))
+        allowed = order and (request.user.role == User.Role.ADMIN or request.user in (order.factory, order.lot.collector))
         if not allowed:
             raise PermissionDenied()
         return Response({**OrderSerializer(order).data, "traceability": traceability(order.lot)})

@@ -1,5 +1,7 @@
-from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from rest_framework import serializers
+
 from .models import User
 
 
@@ -22,11 +24,20 @@ class RegisterSerializer(UniqueEmailMixin, serializers.ModelSerializer):
         choices=[c for c in User.Role.choices if c[0] != User.Role.ADMIN], default=User.Role.CITIZEN
     )
     email = serializers.EmailField()
-    password = serializers.CharField(write_only=True, validators=[validate_password])
+    password = serializers.CharField(write_only=True)
 
     class Meta:
         model = User
         fields = ["id", "username", "email", "password", "role", "phone", "address"]
+
+    def validate(self, attrs):
+        # With the user, Django can also refuse a password that looks like the username or the email
+        person = User(username=attrs["username"], email=attrs["email"])
+        try:
+            validate_password(attrs["password"], person)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"password": error.messages})
+        return attrs
 
     def create(self, validated_data):
         # Use create_user so the password is properly hashed

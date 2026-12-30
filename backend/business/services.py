@@ -4,15 +4,26 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Count, Sum
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from notifications.services import notify, notify_many, shorten
 from waste.models import Material
 from .models import (
-    BusinessPickup, BusinessPickupItem, EcoPointTransaction, PickupSchedule, VisibilityPurchase,
+    BusinessPickup, BusinessPickupItem, BusinessProfile, EcoPointTransaction, PickupSchedule, VisibilityPurchase,
 )
+
+# ---------- public profile ----------
+
+def profile_of(user):
+    """The public profile of a business or factory, created the first time it is needed."""
+    profile, _ = BusinessProfile.objects.get_or_create(
+        user=user, defaults={"display_name": user.username, "address": user.address,
+                             "category": "factory" if user.role == "factory" else "other"}
+    )
+    return profile
+
 
 # ---------- Eco Points ----------
 
@@ -56,6 +67,28 @@ def recent_activity(user, days=LABEL_WINDOW_DAYS):
     ).count()
 
 
+def level_for(earned, activity):
+    """The best level whose two conditions are met, or None."""
+    return next((name for name, points, count in LABEL_LEVELS if earned >= points and activity >= count), None)
+
+
+def label_levels(users):
+    """{user id: level} for many users at once: 3 queries whatever their number (used by the directory)."""
+    since = timezone.now() - timedelta(days=LABEL_WINDOW_DAYS)
+    earned = dict(EcoPointTransaction.objects.filter(user__in=users, amount__gt=0)
+                  .order_by().values_list("user").annotate(Sum("amount")))
+    pickups = dict(BusinessPickup.objects.filter(
+        business__in=users, status=BusinessPickup.Status.COMPLETED, completed_at__gte=since
+    ).order_by().values_list("business").annotate(Count("id")))
+    orders = dict(get_user_model().objects.filter(
+        pk__in=[u.pk for u in users], orders__status="delivered", orders__delivered_at__gte=since
+    ).values_list("pk").annotate(Count("orders")))
+    return {
+        u.pk: level_for(earned.get(u.pk, 0), (orders if u.role == "factory" else pickups).get(u.pk, 0))
+        for u in users
+    }
+
+
 def green_label(user):
     """
     Bronze / Silver / Gold, from the volume recycled (Eco Points earned)
@@ -63,11 +96,7 @@ def green_label(user):
     """
     earned = get_eco_earned(user)
     activity = recent_activity(user)
-    level = None
-    for name, points, count in LABEL_LEVELS:
-        if earned >= points and activity >= count:
-            level = name
-            break
+    level = level_for(earned, activity)
     # What is missing for the next level
     order = [lv[0] for lv in reversed(LABEL_LEVELS)]  # bronze, silver, gold
     nxt = None

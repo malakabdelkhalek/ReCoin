@@ -4,14 +4,13 @@ from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
-from rest_framework.permissions import BasePermission
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from notifications.services import notify
 from users.models import User
-from users.permissions import IsApproved, IsBusiness, IsCollector
-from .models import BusinessPickup, BusinessProfile, EcoPointTransaction, PickupSchedule, VisibilityPurchase
+from users.permissions import IsApproved, IsBusiness, IsBusinessOrFactory, IsCollector
+from .models import BusinessPickup, EcoPointTransaction, PickupSchedule, VisibilityPurchase
 from .serializers import (
     BulkyPickupSerializer, BusinessPickupSerializer, BusinessProfileSerializer, BuyVisibilitySerializer,
     CompletePickupSerializer, EcoPointTransactionSerializer, PickupScheduleSerializer,
@@ -19,24 +18,8 @@ from .serializers import (
 )
 from .services import (
     VISIBILITY_OPTIONS, accept_business_pickup, apply_schedule_change, buy_visibility, complete_business_pickup,
-    generate_scheduled_pickups, get_eco_balance, green_label,
+    generate_scheduled_pickups, get_eco_balance, green_label, label_levels, profile_of,
 )
-
-
-class IsBusinessOrFactory(BasePermission):
-    message = "Only approved businesses and factories can do this."
-
-    def has_permission(self, request, view):
-        u = request.user
-        return bool(u.is_authenticated and u.is_approved and u.role in ("business", "factory"))
-
-
-def profile_of(user):
-    profile, _ = BusinessProfile.objects.get_or_create(
-        user=user, defaults={"display_name": user.username, "address": user.address,
-                             "category": "factory" if user.role == "factory" else "other"}
-    )
-    return profile
 
 
 class MyProfileView(APIView):
@@ -93,11 +76,11 @@ class BusinessPickupListView(generics.ListAPIView):
         user = self.request.user
         qs = BusinessPickup.objects.select_related("business__business_profile", "collector").prefetch_related(
             "items__material")
-        if user.role == "business":
+        if user.role == User.Role.BUSINESS:
             qs = qs.filter(business=user)
-        elif user.role == "collector":
-            qs = qs.filter(Q(status="pending", date__gte=timezone.localdate()) | Q(collector=user))
-        elif user.role != "admin":
+        elif user.role == User.Role.COLLECTOR:
+            qs = qs.filter(Q(status=BusinessPickup.Status.PENDING, date__gte=timezone.localdate()) | Q(collector=user))
+        elif user.role != User.Role.ADMIN:
             return qs.none()
         for field in ("status", "kind"):
             value = self.request.query_params.get(field)
@@ -132,16 +115,16 @@ class CancelBusinessPickupView(APIView):
         if pickup is None:
             raise ValidationError({"detail": "Pickup not found."})
         user = request.user
-        if pickup.status not in ("pending", "accepted"):
+        if pickup.status not in (BusinessPickup.Status.PENDING, BusinessPickup.Status.ACCEPTED):
             raise ValidationError({"detail": "This pickup can no longer be changed."})
         if user == pickup.business:
-            pickup.status = "cancelled"
+            pickup.status = BusinessPickup.Status.CANCELLED
             pickup.save(update_fields=["status"])
             if pickup.collector:
                 notify(pickup.collector, "pickup", f"{user.username} cancelled pickup #{pickup.pk}.",
                        "/collector/business-pickups")
         elif user == pickup.collector:
-            pickup.status, pickup.collector, pickup.accepted_at = "pending", None, None
+            pickup.status, pickup.collector, pickup.accepted_at = BusinessPickup.Status.PENDING, None, None
             pickup.save(update_fields=["status", "collector", "accepted_at"])
             notify(pickup.business, "pickup", f"Your pickup #{pickup.pk} is waiting for a new collector.",
                    "/business/pickups")
@@ -193,17 +176,17 @@ class BuyVisibilityView(APIView):
         return Response(VisibilityPurchaseSerializer(purchase).data, status=status.HTTP_201_CREATED)
 
 
-def _public_card(user):
+def _public_card(user, level=None):
     profile = getattr(user, "business_profile", None)
     return {
         "id": user.pk,
         "name": profile.display_name if profile else user.username,
-        "category": profile.category if profile else ("factory" if user.role == "factory" else "other"),
+        "category": profile.category if profile else ("factory" if user.role == User.Role.FACTORY else "other"),
         "address": profile.address if profile else user.address,
         "lat": profile.location.y if profile and profile.location else None,
         "lng": profile.location.x if profile and profile.location else None,
         "role": user.role,
-        "label": green_label(user)["level"],
+        "label": level,
     }
 
 
@@ -212,12 +195,13 @@ class DirectoryView(APIView):
     permission_classes = [IsApproved]
 
     def get(self, request):
-        users = User.objects.filter(role__in=["business", "factory"], is_approved=True).exclude(
+        users = User.objects.filter(role__in=[User.Role.BUSINESS, User.Role.FACTORY], is_approved=True).exclude(
             username__startswith="sim_").select_related("business_profile")  # not the simulated ones
+        levels = label_levels(users)
         now = timezone.now()
         featured_ids = set(VisibilityPurchase.objects.filter(
             kind="featured", starts_at__lte=now, ends_at__gt=now).values_list("business_id", flat=True))
-        cards = [{**_public_card(u), "featured": u.pk in featured_ids} for u in users]
+        cards = [{**_public_card(u, levels[u.pk]), "featured": u.pk in featured_ids} for u in users]
         cards.sort(key=lambda c: (not c["featured"], c["name"].lower()))
         return Response(cards)
 

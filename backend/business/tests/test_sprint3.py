@@ -8,7 +8,7 @@ from decimal import Decimal
 from django.utils import timezone
 from rest_framework.test import APITestCase
 
-from business.models import BusinessPickup, BusinessProfile, EcoPointTransaction, PickupSchedule
+from business.models import BusinessPickup, BusinessProfile, EcoPointTransaction
 from business.services import credit_eco_points, generate_scheduled_pickups, get_eco_balance, green_label
 from lots.models import Lot
 from notifications.models import Notification

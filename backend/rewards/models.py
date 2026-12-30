@@ -36,6 +36,12 @@ class CoinTransaction(models.Model):
         return f"{self.user.username} {self.amount:+} ({self.reason})"
 
 
+class OfferQuerySet(models.QuerySet):
+    def with_redeemed_count(self):
+        """Adds .redeemed_count, counted by the database in the same query."""
+        return self.annotate(redeemed_count=models.Count("coupons"))
+
+
 class Offer(models.Model):
     """A discount or gift that a business offers in exchange for Coins."""
 
@@ -54,6 +60,8 @@ class Offer(models.Model):
     valid_until = models.DateField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = OfferQuerySet.as_manager()
 
     class Meta:
         ordering = ["-created_at"]

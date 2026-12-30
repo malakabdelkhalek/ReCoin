@@ -5,10 +5,9 @@ Everyone is ranked by the weight that collectors verified, in kilograms, so that
 a computer can be compared. Citizens and collectors are people: their name appears only if they
 asked for it in their profile. Businesses and factories are public, as in the directory.
 """
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 
 from django.db import connection, transaction
-from django.db.models import Q
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 

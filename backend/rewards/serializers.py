@@ -12,7 +12,7 @@ class CoinTransactionSerializer(serializers.ModelSerializer):
 class OfferSerializer(serializers.ModelSerializer):
     business_name = serializers.CharField(source="business.username", read_only=True)
     business_address = serializers.CharField(source="business.address", read_only=True)
-    redeemed_count = serializers.IntegerField(source="coupons.count", read_only=True)
+    redeemed_count = serializers.IntegerField(read_only=True, default=0)  # see OfferQuerySet
 
     class Meta:
         model = Offer

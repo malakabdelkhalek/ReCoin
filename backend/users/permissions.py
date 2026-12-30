@@ -1,11 +1,13 @@
 from rest_framework.permissions import BasePermission
 
+from .models import User
+
 
 class IsAdmin(BasePermission):
     """Approved admins only: the role alone is not enough."""
     def has_permission(self, request, view):
         user = request.user
-        return bool(user.is_authenticated and user.is_approved and user.role == "admin")
+        return bool(user.is_authenticated and user.is_approved and user.role == User.Role.ADMIN)
 
 
 class IsApproved(BasePermission):
@@ -27,19 +29,28 @@ class _HasRole(BasePermission):
 
 
 class IsCitizen(_HasRole):
-    role = "citizen"
+    role = User.Role.CITIZEN
 
 
 class IsCollector(_HasRole):
-    role = "collector"
+    role = User.Role.COLLECTOR
 
 
 class IsBusiness(_HasRole):
-    role = "business"
+    role = User.Role.BUSINESS
 
 
 class IsFactory(_HasRole):
-    role = "factory"
+    role = User.Role.FACTORY
+
+
+class IsBusinessOrFactory(BasePermission):
+    message = "Only approved businesses and factories can do this."
+
+    def has_permission(self, request, view):
+        user = request.user
+        return bool(user.is_authenticated and user.is_approved
+                    and user.role in (User.Role.BUSINESS, User.Role.FACTORY))
 
 
 class CanDeclareWaste(BasePermission):
@@ -48,4 +59,4 @@ class CanDeclareWaste(BasePermission):
 
     def has_permission(self, request, view):
         user = request.user
-        return bool(user.is_authenticated and user.is_approved and user.role in ("citizen", "business"))
+        return bool(user.is_authenticated and user.is_approved and user.role in (User.Role.CITIZEN, User.Role.BUSINESS))

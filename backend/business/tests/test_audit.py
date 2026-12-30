@@ -2,7 +2,7 @@
 from datetime import timedelta
 from decimal import Decimal
 
-from business.models import BusinessPickup, PickupSchedule, VisibilityPurchase
+from business.models import BusinessPickup, VisibilityPurchase
 from business.services import credit_eco_points, get_eco_balance
 from lots.models import Lot
 from users.models import User

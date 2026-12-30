@@ -17,4 +17,4 @@ class DeclarationListCreateView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         # Users only see their own declarations
-        return Declaration.objects.filter(user=self.request.user).order_by("-created_at")
+        return Declaration.objects.filter(user=self.request.user).select_related("material").order_by("-created_at")

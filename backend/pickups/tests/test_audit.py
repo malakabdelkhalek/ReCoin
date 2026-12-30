@@ -6,10 +6,8 @@ from django.contrib.auth import get_user_model
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
-from locations.models import DropOffPoint
-from django.contrib.gis.geos import Point
-from pickups.models import Collection, PickupRequest
-from rewards.models import Coupon, Offer
+from pickups.models import PickupRequest
+from rewards.models import Offer
 from rewards.services import credit_coins, get_balance, qr_code_for
 from waste.models import Declaration, Material
 

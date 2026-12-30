@@ -1,12 +1,11 @@
 """Sprint 5: rankings, Green Awards, certificates (US21) and the anonymous impact report."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from datetime import timezone as utc
 
 from django.contrib.gis.geos import Point
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
-from awards import services
 from awards.models import Award, AwardEdition
 from business.models import BusinessPickup, BusinessPickupItem, BusinessProfile, EcoPointTransaction, VisibilityPurchase
 from lots.models import Lot, Order

@@ -62,6 +62,9 @@ class LotEntry(models.Model):
             ),
         ]
 
+    def __str__(self):
+        return f"{self.quantity} in {self.lot.code}"
+
 
 class MaterialNeed(models.Model):
     """A factory publishes what it needs, e.g. 2 tonnes of plastic per month in Sfax."""

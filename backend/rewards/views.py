@@ -36,7 +36,7 @@ class OfferListView(generics.ListAPIView):
             Offer.objects.filter(is_active=True, business__is_approved=True)
             .filter(Q(valid_until__isnull=True) | Q(valid_until__gte=today))
             .filter(Q(stock__isnull=True) | Q(stock__gt=0))
-            .select_related("business")
+            .select_related("business").with_redeemed_count()
         )
 
 
@@ -64,13 +64,13 @@ class BusinessOfferListCreateView(generics.ListCreateAPIView):
     permission_classes = [IsBusiness]
 
     def get_queryset(self):
-        return Offer.objects.filter(business=self.request.user)
+        return Offer.objects.filter(business=self.request.user).select_related("business").with_redeemed_count()
 
     def perform_create(self, serializer):
         offer = serializer.save(business=self.request.user)
         # Tell every citizen there is a new offer
         notify_many(
-            User.objects.filter(role="citizen", is_active=True), "offer",
+            User.objects.filter(role=User.Role.CITIZEN, is_active=True), "offer",
             f"New offer from {self.request.user.username}: “{offer.title}” for {offer.coin_cost} Coins.",
             "/offers",
         )
@@ -82,7 +82,7 @@ class BusinessOfferDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsBusiness]
 
     def get_queryset(self):
-        return Offer.objects.filter(business=self.request.user)
+        return Offer.objects.filter(business=self.request.user).select_related("business").with_redeemed_count()
 
 
 class BusinessCouponListView(generics.ListAPIView):

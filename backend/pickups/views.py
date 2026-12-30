@@ -10,7 +10,7 @@ from locations.models import DropOffPoint
 from notifications.services import notify
 from rewards.services import citizen_from_qr
 from users.models import User
-from users.permissions import IsApproved, IsCitizen, IsCollector
+from users.permissions import IsApproved, IsCollector
 from waste.models import Declaration
 from waste.serializers import DeclarationSerializer
 from .models import Collection, PickupRequest
@@ -33,11 +33,11 @@ class PickupRequestListCreateView(generics.ListCreateAPIView):
         qs = PickupRequest.objects.select_related("citizen", "collector").prefetch_related(
             "declarations__material"
         )
-        if user.role == "citizen":
+        if user.role == User.Role.CITIZEN:
             qs = qs.filter(citizen=user)
-        elif user.role == "collector":
-            qs = qs.filter(Q(status="pending") | Q(collector=user))
-        elif user.role != "admin":
+        elif user.role == User.Role.COLLECTOR:
+            qs = qs.filter(Q(status=PickupRequest.Status.PENDING) | Q(collector=user))
+        elif user.role != User.Role.ADMIN:
             return qs.none()
         status_filter = self.request.query_params.get("status")
         if status_filter:
@@ -51,7 +51,7 @@ class PickupRequestListCreateView(generics.ListCreateAPIView):
         return super().create(request, *args, **kwargs)
 
     def perform_create(self, serializer):
-        if self.request.user.role != "citizen":
+        if self.request.user.role != User.Role.CITIZEN:
             raise PermissionDenied("Only citizens can request a pickup.")
         serializer.save()
 
@@ -60,8 +60,8 @@ class AcceptPickupView(APIView):
     permission_classes = [IsCollector]
 
     def post(self, request, pk):
-        updated = PickupRequest.objects.filter(pk=pk, status="pending").update(
-            status="accepted", collector=request.user, accepted_at=timezone.now()
+        updated = PickupRequest.objects.filter(pk=pk, status=PickupRequest.Status.PENDING).update(
+            status=PickupRequest.Status.ACCEPTED, collector=request.user, accepted_at=timezone.now()
         )
         if not updated:  # atomic update: two collectors can't take the same request
             raise ValidationError({"detail": "This request is no longer available."})
@@ -87,18 +87,18 @@ class CancelPickupView(APIView):
         except PickupRequest.DoesNotExist:
             return Response(status=status.HTTP_404_NOT_FOUND)
         user = request.user
-        if pickup.status not in ("pending", "accepted"):
+        if pickup.status not in (PickupRequest.Status.PENDING, PickupRequest.Status.ACCEPTED):
             raise ValidationError({"detail": "This request can't be cancelled anymore."})
 
         if user == pickup.citizen:
-            pickup.status = "cancelled"
+            pickup.status = PickupRequest.Status.CANCELLED
             pickup.save(update_fields=["status"])
             if pickup.collector:
                 notify(pickup.collector, "pickup",
                        f"{user.username} cancelled pickup #{pickup.pk}.", "/collector/pickups")
         elif user == pickup.collector:
             # Collector gives the request back to the pool
-            pickup.status, pickup.collector, pickup.accepted_at = "pending", None, None
+            pickup.status, pickup.collector, pickup.accepted_at = PickupRequest.Status.PENDING, None, None
             pickup.save(update_fields=["status", "collector", "accepted_at"])
             notify(pickup.citizen, "pickup",
                    f"Your pickup #{pickup.pk} is waiting for a new collector.", "/pickups")
@@ -116,8 +116,8 @@ class ScanQRView(APIView):
 
     def post(self, request):
         citizen = citizen_from_qr(request.data.get("qr_code"))
-        pending = Declaration.objects.filter(user=citizen, status="pending").select_related("material")
-        pickups = PickupRequest.objects.filter(citizen=citizen, collector=request.user, status="accepted")
+        pending = Declaration.objects.filter(user=citizen, status=Declaration.Status.PENDING).select_related("material")
+        pickups = PickupRequest.objects.filter(citizen=citizen, collector=request.user, status=PickupRequest.Status.ACCEPTED)
         return Response({
             "citizen": {"id": citizen.pk, "username": citizen.username, "phone": citizen.phone},
             "declarations": [
@@ -142,11 +142,11 @@ class CollectionListCreateView(generics.ListCreateAPIView):
         qs = Collection.objects.select_related("citizen", "collector", "dropoff_point").prefetch_related(
             "items__declaration__material"
         )
-        if user.role == "collector":
+        if user.role == User.Role.COLLECTOR:
             return qs.filter(collector=user)
-        if user.role == "citizen":
+        if user.role == User.Role.CITIZEN:
             return qs.filter(citizen=user)
-        if user.role == "admin":
+        if user.role == User.Role.ADMIN:
             return qs
         return qs.none()
 
